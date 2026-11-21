@@ -1,7 +1,7 @@
 import { useState,useEffect} from "react";
 import MainLayout from "../../../layout/MainLayout";
 import { Plus, Edit2, Trash, ArrowUp, ArrowDown, ZoomIn } from "react-feather";
-import ReactTooltip from 'react-tooltip';
+import { Tooltip } from 'react-tooltip';
 import { useRouter } from 'next/router';
 import axios from "axios"
 import Alert from "../../../components/Alert";
@@ -19,8 +19,6 @@ import supportError from "../../../services/supportError";
 const Url = () => {
     const router = useRouter()
     const {id} = router.query
-    
-    const [isMounted,setIsMounted] = useState(false); // Need this for the react-tooltip
 
     const [msg,setMsg]=useState('');
     const [token,setToken]=useState(null);
@@ -45,10 +43,6 @@ const Url = () => {
     const [metaDescription,setMetaDescription]=useState('');
     const [showComment,setShowComment]=useState(false);
 
-    useEffect(() => {
-        setIsMounted(true);
-        
-    },[]);
     useEffect(()=>{
         if(id&&token){
             getData();
@@ -217,16 +211,13 @@ const Url = () => {
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <h2 className="h5" style={{fontWeight:'300'}}>List Component</h2>
                                     <div className="d-flex justify-content-end align-items-center">
-                                        <button  type="button" className="btn btn-sm btn-secondary me-2" data-tip="Cari Component Yang Sudah Ada" data-for='componentSearchAdd' onClick={()=>setOpenSearchComponentModal(true)}>
+                                        <button  type="button" className="btn btn-sm btn-secondary me-2" data-tooltip-content="Cari Component Yang Sudah Ada" data-tooltip-id="componentSearchAdd" onClick={()=>setOpenSearchComponentModal(true)}>
                                             <ZoomIn/>
                                         </button>
-                                        {isMounted && <ReactTooltip id="componentSearchAdd" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#0d6efd' className="tooltip-extra"/>}
 
-                                        <button  type="button" className="btn btn-sm btn-primary" data-tip="Tambah Component Baru" data-for='componentAdd' onClick={()=>setOpenAddComponentModal(true)}>
+                                        <button  type="button" className="btn btn-sm btn-primary" data-tooltip-content="Tambah Component Baru" data-tooltip-id="componentAdd" onClick={()=>setOpenAddComponentModal(true)}>
                                             <Plus/>
                                         </button>
-
-                                        {isMounted && <ReactTooltip id="componentAdd" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#0d6efd' className="tooltip-extra"/>}
                                     </div>
                                 </div>
                                 <ul className="list-group">
@@ -238,23 +229,15 @@ const Url = () => {
                                                     <div className="d-flex justify-content-between align-items-center">
                                                         <div className="d-inline-flex align-items-center">
                                                             <div className="btn-group me-2 btn-group-sm" role="group">
-                                                                <button onClick={()=>{changeOrderNumber(data.id,'down')}} type="button" className="btn btn-light btn-warning"  data-tip="Turunkan component" data-for='componentUp'><ArrowDown/></button>
-                                                                {isMounted && <ReactTooltip id="componentUp" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#6c757d' className="tooltip-extra"/>}
-                                                                <button onClick={()=>changeOrderNumber(data.id,'up')} type="button" className="btn btn-light btn-warning" data-tip="Naikan component" data-for='componentDown'><ArrowUp/></button>
-                                                                {isMounted && <ReactTooltip id="componentDown" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#6c757d' className="tooltip-extra"/>}
+                                                                <button onClick={()=>{changeOrderNumber(data.id,'down')}} type="button" className="btn btn-light btn-warning"  data-tooltip-content="Turunkan component" data-tooltip-id="componentUp"><ArrowDown/></button>
+                                                                <button onClick={()=>changeOrderNumber(data.id,'up')} type="button" className="btn btn-light btn-warning" data-tooltip-content="Naikan component" data-tooltip-id="componentDown"><ArrowUp/></button>
                                                             </div>
                                                             <span className="h6">{data.order_number}. {component.name}</span>
                                                         </div>
                                                         
                                                         <div className="btn-group btn-group-sm">
-                                                            <Link href={`/dashboard/components/${component.id}?page=${id}`}>
-                                                                <a>
-                                                                    <button  type="button" className="btn btn-sm btn-light" data-tip="Edit component" data-for='editpage'><Edit2/></button>
-                                                                </a>
-                                                            </Link>
-                                                            {isMounted && <ReactTooltip id="editpage" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#198754' className="tooltip-extra"/>}
-                                                            <button onClick={()=>handleOpenDeleteModal(component)} type="button" className="btn btn-sm btn-light" data-tip="Hapus component" data-for='deletepage' ><Trash/></button>
-                                                            {isMounted && <ReactTooltip id="deletepage" place="bottom" type="error" effect="solid"  textColor='white' backgroundColor='#dc3545' className="tooltip-extra"/>}
+                                                            <Link href={`/dashboard/components/${component.id}?page=${id}`} className="btn btn-sm btn-light" data-tooltip-content="Edit component" data-tooltip-id="editpage"><Edit2/></Link>
+                                                            <button onClick={()=>handleOpenDeleteModal(component)} type="button" className="btn btn-sm btn-light" data-tooltip-content="Hapus component" data-tooltip-id="deletepage" ><Trash/></button>
                                                         </div>
                                                     </div>
                                                 </li>
@@ -262,6 +245,13 @@ const Url = () => {
                                         })
                                     )}                                  
                                 </ul>
+
+                                <Tooltip id="componentSearchAdd" place="bottom" variant="info" style={{backgroundColor:'#0d6efd', color:'white'}} className="tooltip-extra" />
+                                <Tooltip id="componentAdd" place="bottom" variant="info" style={{backgroundColor:'#0d6efd', color:'white'}} className="tooltip-extra" />
+                                <Tooltip id="componentUp" place="bottom" variant="dark" style={{backgroundColor:'#6c757d', color:'white'}} className="tooltip-extra" />
+                                <Tooltip id="componentDown" place="bottom" variant="dark" style={{backgroundColor:'#6c757d', color:'white'}} className="tooltip-extra" />
+                                <Tooltip id="editpage" place="bottom" variant="success" style={{backgroundColor:'#198754', color:'white'}} className="tooltip-extra" />
+                                <Tooltip id="deletepage" place="bottom" variant="error" style={{backgroundColor:'#dc3545', color:'white'}} className="tooltip-extra" />
 
                             </div>
                             

@@ -8,9 +8,7 @@ import "ace-builds/src-noconflict/ext-language_tools";
 
 ace.config.setDefaultValue("session", "useWorker", false);
 ace.config.loadModule = function(moduleName, onLoad) {
-    var module, moduleType;
     if (Array.isArray(moduleName)) {
-        moduleType = moduleName[0];
         moduleName = moduleName[1];
     }
     var done = m=>{

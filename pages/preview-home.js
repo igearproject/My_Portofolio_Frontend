@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Image from 'next/image';
 import axios from 'axios';
 import PageNotFound from '../components/PageNotFound';
 import Script from 'next/script';
@@ -51,7 +50,7 @@ export default function PreviewHome({page,components,msg}) {
 	return (
 		<>
 		<Head>
-			<title>{page.title} - Gede Arya</title>
+			<title>{`${page.title} - Gede Arya`}</title>
 			{page.meta_keyword&&(<meta name="keyword" content={page.meta_keyword} />)}
 			{page.meta_decryption&&(<meta name="description" content={page.meta_decryption} />)}
 			
@@ -70,17 +69,7 @@ export default function PreviewHome({page,components,msg}) {
 		</style>
 
 		<Script
-			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/gsap.min.js"
-			strategy="beforeInteractive"
-		/>
-		<Script
-			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/ScrollTrigger.min.js"
-		/>
-		<Script
-			src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.1/dist/js/splide.min.js"
-		/>
-		<Script
-			src="https://unpkg.com/fastest-validator"
+			src="https://unpkg.com/fastest-validator@1.19.1/dist/index.min.js"
 		/>
 		<Script id="animation" strategy="lazyOnload">
 			{`

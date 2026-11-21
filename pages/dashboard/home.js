@@ -1,7 +1,7 @@
 import { useState,useEffect} from "react";
 import MainLayout from "../../layout/MainLayout";
 import { Plus, Edit2, Trash } from "react-feather";
-import ReactTooltip from 'react-tooltip';
+import { Tooltip } from 'react-tooltip';
 import { useRouter } from 'next/router';
 import axios from "axios";
 import dayjs from "dayjs";
@@ -19,7 +19,6 @@ import supportError from "../../services/supportError";
 const Home = () => {
     const [token,setToken]=useState(null);
     const [pages,setPages]=useState([]);
-    const [isMounted,setIsMounted] = useState(false); // Need this for the react-tooltip
     const [isLoading,setIsLoading]=useState(true);
 
     const [isLoadingAdd,setIsLoadingAdd]=useState(false);
@@ -71,9 +70,6 @@ const Home = () => {
             setIsLoading(false);
 		}
     };
-    useEffect(() => {
-        setIsMounted(true);
-    },[]);
     useEffect(() => {
         if(token){
             getData();
@@ -169,8 +165,7 @@ const Home = () => {
         <div className="d-flex justify-content-between align-items-center mb-4">
             <h1 className="display-3 ">Pages</h1>
             <div>
-                <button className="btn btn-primary shadow" data-tip="Buat Page Baru" data-for='addpage'  onClick={()=>setshowModalAdd(true)}><Plus /></button>
-                {isMounted && <ReactTooltip id="addpage" place="left" type="info" effect="solid" backgroundColor="#0d6efd" textColor="white"/>}
+                <button className="btn btn-primary shadow" data-tooltip-content="Buat Page Baru" data-tooltip-id="addpage"  onClick={()=>setshowModalAdd(true)}><Plus /></button>
             </div>
         </div>
         <Alert status={msg.status} msg={msg.msg}/>
@@ -229,13 +224,9 @@ const Home = () => {
                                     <td>{dayjs(page.updated_at).fromNow()}</td>
                                     <td>
                                         <div className="d-flex justify-content-start">
-                                            <Link href={`/dashboard/pages/${page.id}`}>
-                                                <a className="btn btn-light btn-sm me-1" data-tip="Edit Page" data-for='editpage'><Edit2/></a>
-                                            </Link>
-                                            {isMounted && <ReactTooltip id="editpage" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#198754' className="tooltip-extra"/>}
+                                            <Link href={`/dashboard/pages/${page.id}`} className="btn btn-light btn-sm me-1" data-tooltip-content="Edit Page" data-tooltip-id="editpage"><Edit2/></Link>
                                         
-                                            <button onClick={()=>handleOpenDelete(page)} className="btn btn-light btn-sm"  data-tip="Hapus Page" data-for='deletepage' ><Trash/></button>
-                                            {isMounted && <ReactTooltip id="deletepage" place="bottom" type="error" effect="solid"  textColor='white' backgroundColor='#dc3545' className="tooltip-extra"/>}
+                                            <button onClick={()=>handleOpenDelete(page)} className="btn btn-light btn-sm"  data-tooltip-content="Hapus Page" data-tooltip-id="deletepage" ><Trash/></button>
                                             
                                         </div>
                                     </td>
@@ -248,6 +239,10 @@ const Home = () => {
                 </tbody>
             </table>
         </div>
+
+        <Tooltip id="addpage" place="left" variant="info" style={{backgroundColor:'#0d6efd', color:'white'}} />
+        <Tooltip id="editpage" place="bottom" variant="success" style={{backgroundColor:'#198754', color:'white'}} className="tooltip-extra" />
+        <Tooltip id="deletepage" place="bottom" variant="error" style={{backgroundColor:'#dc3545', color:'white'}} className="tooltip-extra" />
         
         {/* addModal */}
         {showModalAdd&&(

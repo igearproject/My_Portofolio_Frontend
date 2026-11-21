@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Alert from "../../Alert";
 import axios from "axios";
-import ReactTooltip from 'react-tooltip';
+import { Tooltip } from 'react-tooltip';
 import Skeleton from "react-loading-skeleton";
 import { Plus, Edit2 } from "react-feather";
 import Link from "next/link";
@@ -17,11 +17,6 @@ const SearchAddComponentModal = (props) => {
     const [isLoading,setIsLoading]=useState(false);
 
     const [msg,setMsg]=useState([]);
-    const [isMounted,setIsMounted] = useState(false); // Need this for the react-tooltip
-    useEffect(() => {
-        setIsMounted(true);
-    },[]);
-
     useEffect(() => {
         if(search){
             getData(search);
@@ -126,14 +121,8 @@ const SearchAddComponentModal = (props) => {
                                                     <span className="h6">{component.name}</span>
                                                     
                                                     <div className="btn-group btn-group-sm">
-                                                        <Link href={`/dashboard/components/${component.id}?page=${props.pageId}`}>
-                                                            <a>
-                                                                <button  type="button" className="btn btn-sm btn-light" data-tip="Edit component" data-for='editpage'><Edit2/></button>
-                                                            </a>
-                                                        </Link>
-                                                        {isMounted && <ReactTooltip id="editpage" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#198754' className="tooltip-extra"/>}
-                                                        <button onClick={()=>handleAdd(component.id)} type="button" className="btn btn-sm btn-primary" data-tip="Tambah component" data-for='addComponent'><Plus/></button>
-                                                        {isMounted && <ReactTooltip id="addComponent" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#198754' className="tooltip-extra"/>}
+                                                        <Link href={`/dashboard/components/${component.id}?page=${props.pageId}`} className="btn btn-sm btn-light" data-tooltip-content="Edit component" data-tooltip-id="editpage"><Edit2/></Link>
+                                                        <button onClick={()=>handleAdd(component.id)} type="button" className="btn btn-sm btn-primary" data-tooltip-content="Tambah component" data-tooltip-id="addComponent"><Plus/></button>
 
                                                     </div>
                                                 </div>
@@ -142,6 +131,9 @@ const SearchAddComponentModal = (props) => {
                                     })
                                 )}                                  
                             </ul>
+
+                            <Tooltip id="editpage" place="bottom" variant="success" style={{backgroundColor:'#198754', color:'white'}} className="tooltip-extra" />
+                            <Tooltip id="addComponent" place="bottom" variant="success" style={{backgroundColor:'#198754', color:'white'}} className="tooltip-extra" />
 
                         </div>
                         {/* <div className="modal-footer">

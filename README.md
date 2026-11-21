@@ -1,3 +1,35 @@
+# My Portofolio Frontend
+
+Portofolio & dashboard CMS berbasis **Next.js 16 (Pages Router)** dan **React 19**.
+
+## Kebutuhan
+
+- Node.js **≥ 20.9** (disarankan Node 22/24)
+- npm 9+
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev                 # http://localhost:3000
+PORT=3005 npm run dev       # jika port 3000 sudah dipakai
+```
+
+Build & jalankan produksi:
+
+```bash
+npm run build
+npm start
+```
+
+Lint:
+
+```bash
+npm run lint
+```
+
+Catatan: proyek ini memakai **custom server** (`server.js`), sehingga `npm run dev` dan `npm start` menjalankan `node server.js`, bukan `next dev`/`next start` langsung.
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

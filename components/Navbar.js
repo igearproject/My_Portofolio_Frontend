@@ -25,7 +25,7 @@ const Navbar = (props) => {
             }
 		}
     }
-    const UserMenu=()=>{
+    const renderUserMenu=()=>{
         return (
             <>
                 <a className="nav-link link-light dropdown-toggle" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -44,14 +44,12 @@ const Navbar = (props) => {
         <nav className="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
             <div className="container-fluid">
                 
-                <Link href="/" ><a className=" navbar-brand my-auto">Gede_arya</a></Link>
+                <Link href="/" className="navbar-brand my-auto">Gede_arya</Link>
                 <div className="d-flex d-lg-none d-block">
                     {props.isAuth===false?(
-                        <Link href="/register" passHref>
-                            <button className="btn btn-primary me-3">Register</button>
-                        </Link>
+                        <Link href="/register" className="btn btn-primary me-3">Register</Link>
                     ):(
-                        <UserMenu/>
+                        renderUserMenu()
                     )}
                     <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span className="navbar-toggler-icon"></span>
@@ -73,12 +71,8 @@ const Navbar = (props) => {
                             Home
                         </a>
                         <ul className="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <Link href="/" passHref >
-                                <li><a className="dropdown-item" href="#">Prod home</a></li>
-                            </Link>
-                            <Link href="/preview-home" passHref >
-                                <li><a className="dropdown-item" href="#">Dev home</a></li>
-                            </Link>
+                            <li><Link href="/" className="dropdown-item">Prod home</Link></li>
+                            <li><Link href="/preview-home" className="dropdown-item">Dev home</Link></li>
                             {/* <li><a className="dropdown-item" href="#"> action</a></li>
                             <li><hr className="dropdown-divider"/></li>
                             <li><a className="dropdown-item" href="#">Something else here</a></li> */}
@@ -91,16 +85,12 @@ const Navbar = (props) => {
                     <div className="d-flex justify-content-sm-between justify-content-md-between">
                         { props.isAuth === false ? (
                             <>
-                            <Link href="/login" passHref>
-                                <button className="btn btn-outline-light me-2 ">Login</button>
-                            </Link>
-                            <Link href="/register" passHref>
-                                <button className="btn btn-primary d-none d-lg-block">Register</button>
-                            </Link>
+                            <Link href="/login" className="btn btn-outline-light me-2">Login</Link>
+                            <Link href="/register" className="btn btn-primary d-none d-lg-block">Register</Link>
                             </>
                         ):(
                             <div className="d-flex d-none d-lg-block">
-                                <UserMenu/>
+                                {renderUserMenu()}
                             </div>
                         ) }
                     </div>

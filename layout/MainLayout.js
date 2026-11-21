@@ -22,6 +22,10 @@ const MainLayout = (props) => {
 	const getUser=()=>{
 		try{
 			const encryptToken=localStorage.getItem('token');
+			if(!encryptToken){
+				router.push('/login');
+				return;
+			}
 			const realToken=CryptoJS.AES.decrypt(encryptToken,key).toString(CryptoJS.enc.Utf8);
 			const bearer=`Bearer ${realToken}`
 			axios.defaults.headers.common['Authorization'] =bearer;
@@ -45,7 +49,8 @@ const MainLayout = (props) => {
 		}catch(error){
 			setUser([]);
 			setIsAuth(false);
-			if(error.response.status===401||error.response.status===403){
+			console.log('Auth error : ',error.message);
+			if(!error.response||error.response.status===401||error.response.status===403){
 				router.push('/login');
 			}
 		}

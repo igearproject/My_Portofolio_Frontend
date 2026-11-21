@@ -1,10 +1,23 @@
 import { Html, Head, Main, NextScript } from 'next/document'
+import Script from 'next/script'
  
 export default function Document() {
     
     return (
-        <Html>
+        <Html data-scroll-behavior="smooth">
             <Head>
+                <Script
+                    src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/gsap.min.js"
+                    strategy="beforeInteractive"
+                />
+                <Script
+                    src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/ScrollTrigger.min.js"
+                    strategy="beforeInteractive"
+                />
+                <Script
+                    src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.1/dist/js/splide.min.js"
+                    strategy="beforeInteractive"
+                />
                 {/* <meta charSet='utf-8' />
                 <meta name="viewport" content="initial-scale=1.0, width=device-width" /> */}
                 {/* <meta name="author" content="I Gede Arya Surya Gita" />

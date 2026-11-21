@@ -52,9 +52,7 @@ const VerificationMessage=(props)=>{
                                 <hr className="mb-4"/>
                                 <Alert status={props.msg.status} msg={props.msg.msg}/>
 
-                                <Link href="/">
-                                    <a className="btn btn-primary">Back to Home</a>
-                                </Link>
+                                <Link href="/" className="btn btn-primary">Back to Home</Link>
                             </div>
                         </div>
                     </div>

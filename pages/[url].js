@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import Image from 'next/image';
 import axios from 'axios';
 import PageNotFound from '../components/PageNotFound';
 import Script from 'next/script';
@@ -69,7 +68,7 @@ export default function Page({page,components,msg}) {
 		<>
 		<Head>
             {page.title?(
-                <title>{page.title} - Gede Arya</title>
+                <title>{`${page.title} - Gede Arya`}</title>
             ):(
                 <title>Page Not Found - Gede Arya</title>
             )}
@@ -93,15 +92,6 @@ export default function Page({page,components,msg}) {
             </style>
         )}
 		
-		<Script
-			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/gsap.min.js"
-		/>
-		<Script
-			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/ScrollTrigger.min.js"
-		/>
-		<Script
-			src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.1/dist/js/splide.min.js"
-		/>
 		<Script id="animation" strategy="lazyOnload">
 			{`
 				gsap.registerPlugin(ScrollTrigger);

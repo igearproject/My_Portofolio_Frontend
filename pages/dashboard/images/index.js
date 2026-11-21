@@ -1,7 +1,7 @@
 import { useState,useEffect} from "react";
 import MainLayout from "../../../layout/MainLayout";
 import {Trash, UploadCloud} from "react-feather";
-import ReactTooltip from 'react-tooltip';
+import { Tooltip } from 'react-tooltip';
 import axios from "axios";
 
 import dayjs from "dayjs";
@@ -44,9 +44,6 @@ const Images=()=>{
         setOpenAddModal(true);
     }
 
-    const [isMounted,setIsMounted] = useState(false); // Need this for the react-tooltip
-    
-
     const getData=()=>{
         setIsLoading(true);
         try{
@@ -70,10 +67,6 @@ const Images=()=>{
         }
     };
 
-    useEffect(() => {
-        setIsMounted(true);
-    },[]);
-
     useEffect(()=>{
         if(token){
             getData();
@@ -90,11 +83,11 @@ const Images=()=>{
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h1 className="display-3 ">Images</h1>
                 <div>
-                    <button onClick={handleOpenAddModal} className="btn btn-primary shadow" data-tip="Upload File Baru" data-for='addpage'><UploadCloud /></button>
-                    {isMounted && <ReactTooltip id="addpage" place="left" type="info" effect="solid" backgroundColor="#0d6efd" textColor="white"/>}
+                    <button onClick={handleOpenAddModal} className="btn btn-primary shadow" data-tooltip-content="Upload File Baru" data-tooltip-id="addpage"><UploadCloud /></button>
                 </div>
             </div>
             <Alert status={msg.status} msg={msg.msg}/>
+            <Tooltip id="addpage" place="left" variant="info" style={{backgroundColor:'#0d6efd', color:'white'}} />
             <div className="row">
                 {isLoading?(
                     <>
@@ -111,25 +104,14 @@ const Images=()=>{
                         return(
                             <div className="col-md-4 mb-4" key={index} >
                                 <div className="rounded img-thumbnail" style={{position:'relative'}}>
-                                    {/* {index===0?(
                                         <Image 
-                                            layout="responsive" 
-                                            width="250px" 
-                                            height="250px" 
+                                            width={250}
+                                            height={250}
+                                            style={{objectFit:'contain', width:'100%', height:'auto'}}
                                             src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+data.name_file} 
-                                            priority
+                                            alt={data.alt_text||data.name_file}
                                             onClick={()=>handleOpenShowModal(data)}
                                         />
-                                    ):( */}
-                                        <Image 
-                                            layout="fixed" 
-                                            width="250px" 
-                                            height="250px" 
-                                            objectFit="contain"
-                                            src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+data.name_file} 
-                                            onClick={()=>handleOpenShowModal(data)}
-                                        />
-                                    {/* )} */}
                                     
                                 </div>
                             </div>

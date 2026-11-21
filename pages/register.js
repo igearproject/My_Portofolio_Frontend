@@ -90,7 +90,7 @@ const Register = () => {
                                             {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
                                             Register
                                         </button>
-                                        <Link href="/login" passHref><button className="btn btn-link">Login</button></Link>
+                                        <Link href="/login" className="btn btn-link">Login</Link>
                                     </div>
                                     
                                 </form>

@@ -1,15 +1,27 @@
 /** @type {import('next').NextConfig} */
-// const nextConfig = {
-//   reactStrictMode: true,
-//   images: {
-//     domains: ['gedearya.sipintek.com'],
-//   },
-// }
-
-// module.exports = nextConfig
-
-module.exports = {
+const nextConfig = {
   images: {
-    domains: ['igedearya.sipintek.com','gedearyaserver.sipintek.com','localhost:3000','127.0.0.1:3000'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'gedearyaserver.sipintek.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'igedearya.sipintek.com',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3000',
+      },
+      {
+        protocol: 'http',
+        hostname: '127.0.0.1',
+        port: '3000',
+      },
+    ],
   },
 }
+
+module.exports = nextConfig

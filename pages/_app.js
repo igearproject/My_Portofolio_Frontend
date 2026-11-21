@@ -3,9 +3,10 @@ import '../styles/globals.css'
 import axios from 'axios'
 import Head from 'next/head'
 
+axios.defaults.baseURL = process.env.NEXT_PUBLIC_SERVER_URL_API;
+axios.defaults.withCredentials = true;
+
 function MyApp({ Component, pageProps }) {
-  axios.defaults.baseURL=process.env.NEXT_PUBLIC_SERVER_URL_API;
-  axios.defaults.withCredentials=true;
   return <>
     <Head>
       <meta charSet='utf-8' />

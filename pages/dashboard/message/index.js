@@ -1,7 +1,7 @@
 import { useState,useEffect} from "react";
 import MainLayout from "../../../layout/MainLayout";
 import { CheckCircle, Trash, XCircle } from "react-feather";
-import ReactTooltip from 'react-tooltip';
+import { Tooltip } from 'react-tooltip';
 import axios from "axios";
 
 import dayjs from "dayjs";
@@ -36,9 +36,6 @@ const Message=()=>{
         setDataDelete(data);
     }
 
-    const [isMounted,setIsMounted] = useState(false); // Need this for the react-tooltip
-    
-
     const getData=()=>{
         setIsLoading(true);
         try{
@@ -61,10 +58,6 @@ const Message=()=>{
         }
     };
 
-    useEffect(() => {
-        setIsMounted(true);
-    },[]);
-
     useEffect(()=>{
         if(token){
             getData();
@@ -75,12 +68,9 @@ const Message=()=>{
         <MainLayout setToken={setToken}>
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h1 className="display-3 ">Message List</h1>
-                {/* <div>
-                    <button className="btn btn-primary shadow" data-tip="Buat Page Baru" data-for='addpage'  onClick={()=>setshowModalAdd(true)}><Plus /></button>
-                    {isMounted && <ReactTooltip id="addpage" place="left" type="info" effect="solid" backgroundColor="#0d6efd" textColor="white"/>}
-                </div> */}
             </div>
             <Alert status={msg.status} msg={msg.msg}/>
+            <Tooltip id="deletepage" place="bottom" variant="error" style={{backgroundColor:'#dc3545', color:'white'}} className="tooltip-extra" />
             <div className="table-responsive bg-white p-3 rounded-3">
                 <table className="table">
                     <thead>
@@ -125,13 +115,7 @@ const Message=()=>{
                                         <td>{data.email_to}</td>
                                         <td>
                                             <div className="d-flex justify-content-start">
-                                                {/* <Link href={`/dashboard/pages/${page.id}`}>
-                                                    <a className="btn btn-light btn-sm me-1" data-tip="Edit Page" data-for='editpage'><Edit2/></a>
-                                                </Link>
-                                                {isMounted && <ReactTooltip id="editpage" place="bottom" type="success" effect="solid" textColor='white' backgroundColor='#198754' className="tooltip-extra"/>}
-                                             */}
-                                                <button onClick={()=>handleOpenDeleteModal(data)} className="btn btn-light btn-sm"  data-tip="Hapus Page" data-for='deletepage' ><Trash/></button>
-                                                {isMounted && <ReactTooltip id="deletepage" place="bottom" type="error" effect="solid"  textColor='white' backgroundColor='#dc3545' className="tooltip-extra"/>}
+                                                <button onClick={()=>handleOpenDeleteModal(data)} className="btn btn-light btn-sm"  data-tooltip-content="Hapus Page" data-tooltip-id="deletepage" ><Trash/></button>
                                                 
                                             </div>
                                         </td>

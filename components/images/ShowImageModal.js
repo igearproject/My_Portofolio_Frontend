@@ -70,12 +70,11 @@ const ShowImageModal = (props) => {
                             )}
                             <div className="mb-3 img-fluid" style={{maxHeight:"200px",position:'relative'}}>
                                 <Image 
-                                    // layout="responsive" 
-                                    layout="fixed" 
-                                    width="250px" 
-                                    height="250px" 
-                                    objectFit="contain"
+                                    width={250}
+                                    height={250}
+                                    style={{objectFit:'contain', width:'100%', height:'auto'}}
                                     src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+props.showData.name_file} 
+                                    alt={props.showData.alt_text||props.showData.name_file}
                                 />
                             </div>
                             <div className="form-floating mb-3">
