@@ -62,7 +62,13 @@ const Sidebar = () => {
                     </ul>
                 </div>
             </div>
-            <Tooltip id="sidebar-tooltip" place="right" variant="dark" />
+            <Tooltip
+                id="sidebar-tooltip"
+                place="top-start"
+                offset={8}
+                variant="dark"
+                style={{ zIndex: 2000 }}
+            />
         </div>
     )
 }

@@ -190,6 +190,8 @@ npx next build --webpack
 | 21 Nov 2026 | Build + smoke test | Selesai (Turbopack, 11 route) |
 | 21 Nov 2026 | Perbaikan temuan React 19 | Judul halaman, auth redirect, urutan script CDN |
 | 21 Nov 2026 | Verifikasi akhir dev + production + headless Chromium | Selesai, tanpa error konsol kritis |
+| 22 Nov 2026 | Perbaikan posisi tooltip sidebar | `place="top-start"` + `zIndex` agar muncul di atas ikon |
+| 22 Nov 2026 | Perbaikan script `start` | `NODE_ENV=production` agar `npm start` benar-benar production |
 
 ### Verifikasi akhir yang sudah dijalankan
 
@@ -197,7 +199,7 @@ npx next build --webpack
 npm run build          # sukses, Next.js 16.4.6 (Turbopack)
 PORT=3005 npm start    # sukses
 PORT=3005 npm run dev  # sukses
-npm run lint           # 0 error, 15 warning
+npm run lint           # 0 error, 14 warning
 ```
 
 - Semua route utama merespons **HTTP 200**.
@@ -205,6 +207,7 @@ npm run lint           # 0 error, 15 warning
 - Dashboard tanpa token **redirect ke `/login`** (tidak lagi crash).
 - Tidak ada error `gsap is not defined`, `module is not defined`, atau hydration error di konsol browser.
 - `react-tooltip` v6 terbukti merender tooltip (diuji via halaman uji sementara yang sudah dihapus).
+- Tooltip sidebar diuji dengan Chromium headless: kelas `react-tooltip__place-top-start`, posisi 8px di atas ikon, tetap benar saat halaman di-scroll.
 
 **Belum diuji:** alur CRUD dashboard dengan sesi login nyata (butuh kredensial API). Struktur halaman, kompilasi, redirect auth, dan komponennya sudah terverifikasi.
 
@@ -220,6 +223,8 @@ npm run lint           # 0 error, 15 warning
 - **Urutan script CDN:** GSAP, ScrollTrigger, dan Splide dipindah ke `pages/_document.js` dengan `strategy="beforeInteractive"` agar tersedia sebelum script animasi/CMS. `fastest-validator` diarahkan ke build browser resmi (`dist/index.min.js`) sehingga tidak lagi error `module is not defined`.
 - **Auth dashboard:** `MainLayout` sekarang mengecek token kosong dan memakai optional guard pada `error.response`, sehingga pengguna tanpa sesi diarahkan ke `/login` alih-alih crash.
 - **`server.js`** disederhanakan memakai `handle(req, res)` (sesuai contoh resmi Next 16), menghilangkan pemakaian `url.parse()` yang deprecated dan route `/a` `/b` yang tidak ada halamannya.
+- **Script `start`:** sebelumnya `node server.js` tanpa `NODE_ENV`, sehingga `dev = process.env.NODE_ENV !== 'production'` bernilai `true` dan `npm start` diam-diam menjalankan mode **development**. Sekarang `start` memakai `NODE_ENV=production node server.js`.
+- **Tooltip sidebar:** `place="right"` diganti `place="top-start"` agar label menu muncul **di atas** ikon (bukan di samping/bawah). `top-start` dipakai supaya tooltip tidak terpotong tepi kiri; `zIndex: 2000` menjaga tooltip tetap terlihat saat ikon pertama berada dekat navbar fixed.
 - **Lint:** `eslint-config-next` 16 mengaktifkan aturan React Compiler (`set-state-in-effect`, `immutability`). Pola lama dipertahankan dan diturunkan menjadi **warning** di `eslint.config.mjs`; hasilnya 0 error.
 - **Sisa warning yang disengaja:** `exhaustive-deps`, `no-anonymous-default-export`, dan pola fetch di dalam `useEffect`. Tidak memblokir build (Next 16 tidak lagi menjalankan lint saat build).
 - **Belum terverifikasi:** alur CRUD dashboard dengan login nyata (perlu kredensial), serta tooltip di dalam dashboard setelah login (komponen sudah diuji terpisah).
