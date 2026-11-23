@@ -7,8 +7,9 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import ToastAlert from "../../../components/ToastAlert";
 
 import dynamic from "next/dynamic";
-import { ArrowLeft } from "react-feather";
+import { ArrowLeft, ZoomIn } from "react-feather";
 import Link from "next/link";
+import PreviewComponentModal from "../../../components/component/PreviewComponentModal";
 const TextEditor = dynamic(import('../../../components/TextEditor'),
     { ssr: false }
 )
@@ -32,6 +33,9 @@ const EditComponent = () => {
     const [style,setStyle]=useState('');
     const [data,setData]=useState('');
     const [sampleImage,setSampleImage]=useState('');
+
+    const [openPreviewModal,setOpenPreviewModal]=useState(false);
+    const [previewData,setPreviewData]=useState(null);
 
     const getData=()=>{
         setIsLoading(true);
@@ -76,6 +80,19 @@ const EditComponent = () => {
     const onChangeCssTextEditor=async(newValue)=>{
         setStyle(newValue);
     }
+
+    const handleOpenPreview=()=>{
+        // Snapshot data saat tombol diklik, supaya preview tidak reload tiap ketikan.
+        setPreviewData({
+            name,
+            html,
+            script,
+            style,
+            data,
+            sample_image:sampleImage
+        });
+        setOpenPreviewModal(true);
+    };
     
 
 
@@ -188,10 +205,8 @@ const EditComponent = () => {
                         <div className="col-md-6 mb-3">
                             <div className="d-flex justify-content-start align-items-center">
                                 {page&&(
-                                    <Link href={`/dashboard/pages/${page}`}>
-                                        <a className="btn btn-secondary me-3 h-100">
-                                            <ArrowLeft/>
-                                        </a>
+                                    <Link href={`/dashboard/pages/${page}`} className="btn btn-secondary me-3 h-100">
+                                        <ArrowLeft/>
                                     </Link>
                                 )}
                                 <div className="form-floating w-100">
@@ -209,6 +224,9 @@ const EditComponent = () => {
                             </div>
                         </div>
                         <div className="col-md-6 d-md-flex d-lg-flex justify-content-end mb-3">
+                            <button type="button" className="btn btn-outline-secondary me-2" onClick={handleOpenPreview}>
+                                <ZoomIn size={16}/> Preview
+                            </button>
                             <button type="submit" disabled={isLoadingSimpan} className="btn btn-primary">
                                 {isLoadingSimpan && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>} Simpan perubahan
                             </button>
@@ -216,6 +234,12 @@ const EditComponent = () => {
                     </div>
                 </form>
             )}
+            <PreviewComponentModal
+                show={openPreviewModal}
+                setShow={setOpenPreviewModal}
+                component={{ id, name }}
+                data={previewData}
+            />
         </MainLayout>
     )
 }

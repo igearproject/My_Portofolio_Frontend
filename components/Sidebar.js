@@ -20,14 +20,14 @@ const Sidebar = () => {
                             </Link>
                         </li>
                         <li className="nav-item">
-                            <a
+                            <Link
+                                href="/dashboard/components"
                                 className="nav-link link-dark"
-                                href="#"
                                 data-tooltip-id="sidebar-tooltip"
-                                data-tooltip-content="Components (upcoming)"
+                                data-tooltip-content="Components"
                             >
                                 <Layers/>
-                            </a>
+                            </Link>
                         </li>
                         <li className="nav-item">
                             <a
