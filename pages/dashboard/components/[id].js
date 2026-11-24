@@ -37,32 +37,25 @@ const EditComponent = () => {
     const [openPreviewModal,setOpenPreviewModal]=useState(false);
     const [previewData,setPreviewData]=useState(null);
 
-    const getData=()=>{
-        setIsLoading(true);
-        try{
-            axios.get(`components/${id}`)
-            .then((response)=>{
-                const data=response.data.data;
-                setName(data.name);
-                setHtml(data.html);
-                setScript(data.script);
-                setStyle(data.style);
-                setData(data.data);
-                setSampleImage(data.sample_image);
-
-            }).catch(err=>{
-                setMsg(supportError.getData('component',err));
-            });
-            setIsLoading(false);
-            
-        }catch(error){
-            
-            setMsg({
-                status:'error',
-                msg:error.message
-            });
-            setIsLoading(false);
+    const getData=(showLoading=true)=>{
+        if(showLoading){
+            setIsLoading(true);
         }
+        axios.get(`components/${id}`)
+        .then((response)=>{
+            const data=response.data.data;
+            setName(data.name);
+            setHtml(data.html);
+            setScript(data.script);
+            setStyle(data.style);
+            setData(data.data);
+            setSampleImage(data.sample_image);
+
+        }).catch(err=>{
+            setMsg(supportError.getData('component',err));
+        }).finally(()=>{
+            setIsLoading(false);
+        });
     };
     useEffect(()=>{
         if(id&&token){
@@ -108,7 +101,7 @@ const EditComponent = () => {
                 data,
                 sample_image:sampleImage
             }).then((response)=>{
-                getData();
+                getData(false);
                 setMsg({
                     status:'success',
                     msg:response.data.message

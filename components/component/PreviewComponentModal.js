@@ -17,6 +17,10 @@ const PreviewComponentModal = (props) => {
 
     useEffect(()=>{
         if(!props.show){
+            // Bersihkan preview lama supaya saat dibuka lagi tidak menampilkan data basi.
+            setComponentData(null);
+            setMsg({});
+            setIsLoading(false);
             return;
         }
         setReloadKey(0);
@@ -129,17 +133,19 @@ ${js}
                                 <button type="button" className="btn-close" onClick={handleClose} aria-label="Close"></button>
                             </div>
                             <div className="modal-body p-0">
-                                {isLoading?(
-                                    <div className="p-4">
-                                        <Skeleton height={420}/>
-                                    </div>
-                                ):msg.status?(
+                                {msg.status?(
                                     <div className="p-3">
                                         <Alert status={msg.status} msg={msg.msg}/>
                                     </div>
+                                ):isLoading||!srcDoc?(
+                                    <div className="p-4">
+                                        <Skeleton height={420}/>
+                                    </div>
                                 ):(
+                                    // key berbasis srcDoc memaksa iframe baru setiap konten berubah,
+                                    // sehingga preview selalu menampilkan versi terbaru tanpa perlu refresh manual.
                                     <iframe
-                                        key={`component-preview-${reloadKey}`}
+                                        key={`component-preview-${reloadKey}-${srcDoc}`}
                                         title={`Preview ${componentData?.name||props.component?.name||'component'}`}
                                         srcDoc={srcDoc}
                                         sandbox="allow-scripts allow-popups allow-forms allow-modals"
@@ -152,7 +158,7 @@ ${js}
                                     Preview berjalan di iframe terisolasi.
                                 </span>
                                 <div>
-                                    <button type="button" className="btn btn-outline-secondary me-2" onClick={()=>setReloadKey((value)=>value+1)}>
+                                    <button type="button" className="btn btn-outline-secondary me-2" onClick={()=>setReloadKey((value)=>value+1)} disabled={!srcDoc}>
                                         <RefreshCw size={16}/> Muat Ulang
                                     </button>
                                     <button type="button" className="btn btn-outline-primary me-2" onClick={handleOpenNewTab} disabled={!srcDoc}>
