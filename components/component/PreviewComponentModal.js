@@ -2,18 +2,32 @@ import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { ExternalLink, RefreshCw } from "react-feather";
+import { ExternalLink, Monitor, RefreshCw, Smartphone, Tablet } from "react-feather";
 
 import Alert from "../Alert";
 import supportError from "../../services/supportError";
+
+const DEVICE_PRESETS=[
+    {id:'phone',label:'HP',width:375,icon:Smartphone},
+    {id:'tablet',label:'Tablet',width:768,icon:Tablet},
+    {id:'desktop',label:'PC',width:null,icon:Monitor}
+];
 
 const PreviewComponentModal = (props) => {
     const [componentData,setComponentData]=useState(null);
     const [isLoading,setIsLoading]=useState(false);
     const [msg,setMsg]=useState({});
     const [reloadKey,setReloadKey]=useState(0);
+    const [device,setDevice]=useState('desktop');
 
     const componentId=props.component?.id;
+    const activeDevice=DEVICE_PRESETS.find((preset)=>preset.id===device)||DEVICE_PRESETS[2];
+
+    useEffect(()=>{
+        if(props.show){
+            setDevice('desktop');
+        }
+    },[props.show]);
 
     useEffect(()=>{
         if(!props.show){
@@ -133,25 +147,60 @@ ${js}
                                 <button type="button" className="btn-close" onClick={handleClose} aria-label="Close"></button>
                             </div>
                             <div className="modal-body p-0">
-                                {msg.status?(
-                                    <div className="p-3">
-                                        <Alert status={msg.status} msg={msg.msg}/>
+                                <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+                                    <div className="btn-group btn-group-sm" role="group" aria-label="Ukuran tampilan preview">
+                                        {DEVICE_PRESETS.map((preset)=>{
+                                            const Icon=preset.icon;
+                                            const isActive=device===preset.id;
+                                            return (
+                                                <button
+                                                    key={preset.id}
+                                                    type="button"
+                                                    className={isActive?'btn btn-primary':'btn btn-outline-secondary'}
+                                                    onClick={()=>setDevice(preset.id)}
+                                                    title={`Tampilan ${preset.label}`}
+                                                    aria-pressed={isActive}
+                                                >
+                                                    <Icon size={16}/> <span className="d-none d-sm-inline">{preset.label}</span>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
-                                ):isLoading||!srcDoc?(
-                                    <div className="p-4">
-                                        <Skeleton height={420}/>
-                                    </div>
-                                ):(
-                                    // key berbasis srcDoc memaksa iframe baru setiap konten berubah,
-                                    // sehingga preview selalu menampilkan versi terbaru tanpa perlu refresh manual.
-                                    <iframe
-                                        key={`component-preview-${reloadKey}-${srcDoc}`}
-                                        title={`Preview ${componentData?.name||props.component?.name||'component'}`}
-                                        srcDoc={srcDoc}
-                                        sandbox="allow-scripts allow-popups allow-forms allow-modals"
-                                        style={{display:'block',width:'100%',height:'70vh',border:0,backgroundColor:'#fff'}}
-                                    />
-                                )}
+                                    <span className="text-muted small">
+                                        {activeDevice.width?`${activeDevice.width}px`:'100%'}
+                                    </span>
+                                </div>
+                                <div style={{display:'flex',justifyContent:'center',backgroundColor:device==='desktop'?'#fff':'#e9ecef',padding:device==='desktop'?0:'16px',overflowX:'auto'}}>
+                                    {msg.status?(
+                                        <div className="p-3 w-100">
+                                            <Alert status={msg.status} msg={msg.msg}/>
+                                        </div>
+                                    ):isLoading||!srcDoc?(
+                                        <div className="p-4 w-100">
+                                            <Skeleton height={420}/>
+                                        </div>
+                                    ):(
+                                        // key berbasis srcDoc memaksa iframe baru setiap konten berubah,
+                                        // sehingga preview selalu menampilkan versi terbaru tanpa perlu refresh manual.
+                                        <iframe
+                                            key={`component-preview-${reloadKey}-${srcDoc}`}
+                                            title={`Preview ${componentData?.name||props.component?.name||'component'}`}
+                                            srcDoc={srcDoc}
+                                            sandbox="allow-scripts allow-popups allow-forms allow-modals"
+                                            style={{
+                                                display:'block',
+                                                width:activeDevice.width?`${activeDevice.width}px`:'100%',
+                                                maxWidth:'100%',
+                                                height:'70vh',
+                                                border:device==='desktop'?0:'1px solid #dee2e6',
+                                                borderRadius:device==='desktop'?0:'8px',
+                                                backgroundColor:'#fff',
+                                                boxShadow:device==='desktop'?'none':'0 2px 12px rgba(0,0,0,0.12)',
+                                                transition:'width .2s ease'
+                                            }}
+                                        />
+                                    )}
+                                </div>
                             </div>
                             <div className="modal-footer justify-content-between">
                                 <span className="text-muted small">
