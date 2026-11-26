@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { ExternalLink, Monitor, RefreshCw, Smartphone, Tablet } from "react-feather";
+import { ArrowDown, ArrowUp, ExternalLink, Monitor, Pause, Play, RefreshCw, Smartphone, Tablet } from "react-feather";
 
 import Alert from "../Alert";
 import supportError from "../../services/supportError";
@@ -13,21 +13,115 @@ const DEVICE_PRESETS=[
     {id:'desktop',label:'PC',width:null,icon:Monitor}
 ];
 
+// Script kecil di dalam iframe: melaporkan posisi scroll ke parent dan
+// menerima perintah scroll dari kontrol preview.
+const SCROLL_BRIDGE=`
+(function(){
+    function maxScroll(){
+        return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    function sendScroll(){
+        var max=maxScroll();
+        var y=window.scrollY||window.pageYOffset||0;
+        parent.postMessage({
+            type:'component-preview-scroll',
+            progress:max>0?y/max:0,
+            scrollY:y,
+            maxScroll:max,
+            innerHeight:window.innerHeight,
+            scrollHeight:document.documentElement.scrollHeight
+        },'*');
+    }
+    var scheduled=false;
+    window.addEventListener('scroll',function(){
+        if(scheduled){return;}
+        scheduled=true;
+        window.requestAnimationFrame(function(){
+            scheduled=false;
+            sendScroll();
+        });
+    },{passive:true});
+    window.addEventListener('message',function(event){
+        var data=event.data||{};
+        if(data.type==='component-preview-scroll-to'){
+            var max=maxScroll();
+            var top=0;
+            if(data.position==='bottom'){
+                top=max;
+            }else if(typeof data.position==='number'){
+                top=Math.max(0,Math.min(max,data.position*max));
+            }
+            window.scrollTo({top:top,behavior:data.smooth?'smooth':'auto'});
+            window.setTimeout(sendScroll,data.smooth?700:80);
+        }
+        if(data.type==='component-preview-refresh'){
+            try{
+                if(window.ScrollTrigger){window.ScrollTrigger.refresh();}
+            }catch(error){}
+            sendScroll();
+        }
+    });
+    window.addEventListener('resize',function(){
+        window.setTimeout(function(){
+            try{
+                if(window.ScrollTrigger){window.ScrollTrigger.refresh();}
+            }catch(error){}
+            sendScroll();
+        },250);
+    });
+    window.addEventListener('load',sendScroll);
+    window.setTimeout(sendScroll,120);
+    window.setTimeout(sendScroll,600);
+})();
+`;
+
 const PreviewComponentModal = (props) => {
     const [componentData,setComponentData]=useState(null);
     const [isLoading,setIsLoading]=useState(false);
     const [msg,setMsg]=useState({});
     const [reloadKey,setReloadKey]=useState(0);
     const [device,setDevice]=useState('desktop');
+    const [scrollProgress,setScrollProgress]=useState(0);
+    const [scrollMax,setScrollMax]=useState(0);
+    const [autoScroll,setAutoScroll]=useState(false);
+
+    const iframeRef=useRef(null);
 
     const componentId=props.component?.id;
     const activeDevice=DEVICE_PRESETS.find((preset)=>preset.id===device)||DEVICE_PRESETS[2];
 
+    const postToPreview=useCallback((message)=>{
+        const previewWindow=iframeRef.current?.contentWindow;
+        if(previewWindow){
+            previewWindow.postMessage(message,'*');
+        }
+    },[]);
+
     useEffect(()=>{
         if(props.show){
             setDevice('desktop');
+            setScrollProgress(0);
+            setScrollMax(0);
+        }else{
+            setAutoScroll(false);
         }
     },[props.show]);
+
+    useEffect(()=>{
+        const handleMessage=(event)=>{
+            if(!iframeRef.current||event.source!==iframeRef.current.contentWindow){
+                return;
+            }
+            const data=event.data;
+            if(data&&data.type==='component-preview-scroll'){
+                const progress=typeof data.progress==='number'?data.progress:0;
+                setScrollProgress(Math.min(1,Math.max(0,progress)));
+                setScrollMax(typeof data.maxScroll==='number'?data.maxScroll:0);
+            }
+        };
+        window.addEventListener('message',handleMessage);
+        return ()=>window.removeEventListener('message',handleMessage);
+    },[]);
 
     useEffect(()=>{
         if(!props.show){
@@ -116,9 +210,24 @@ try {
 }
 ${js}
 </script>
+<script>${SCROLL_BRIDGE}</script>
 </body>
 </html>`;
     },[componentData]);
+
+    useEffect(()=>{
+        if(!autoScroll||!props.show||!srcDoc){
+            return;
+        }
+        let position='bottom';
+        const tick=()=>{
+            postToPreview({type:'component-preview-scroll-to',position:position,smooth:true});
+            position=position==='bottom'?'top':'bottom';
+        };
+        tick();
+        const timer=setInterval(tick,2600);
+        return ()=>clearInterval(timer);
+    },[autoScroll,props.show,srcDoc,postToPreview]);
 
     const handleOpenNewTab=()=>{
         if(!srcDoc){
@@ -170,6 +279,51 @@ ${js}
                                         {activeDevice.width?`${activeDevice.width}px`:'100%'}
                                     </span>
                                 </div>
+                                {srcDoc&&!msg.status&&(
+                                    <div className="d-flex align-items-center px-3 py-2 border-bottom bg-white">
+                                        <span className="text-muted small me-2">Scroll</span>
+                                        <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-secondary me-2"
+                                            onClick={()=>postToPreview({type:'component-preview-scroll-to',position:'top',smooth:true})}
+                                            title="Scroll ke atas"
+                                            disabled={scrollMax<=0}
+                                        >
+                                            <ArrowUp size={16}/>
+                                        </button>
+                                        <input
+                                            type="range"
+                                            className="form-range me-2"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value={Math.round(scrollProgress*100)}
+                                            onChange={(e)=>postToPreview({type:'component-preview-scroll-to',position:Number(e.target.value)/100})}
+                                            aria-label="Posisi scroll preview"
+                                            style={{maxWidth:'240px'}}
+                                            disabled={scrollMax<=0}
+                                        />
+                                        <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-secondary me-2"
+                                            onClick={()=>postToPreview({type:'component-preview-scroll-to',position:'bottom',smooth:true})}
+                                            title="Scroll ke bawah"
+                                            disabled={scrollMax<=0}
+                                        >
+                                            <ArrowDown size={16}/>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={autoScroll?'btn btn-sm btn-primary':'btn btn-sm btn-outline-primary'}
+                                            onClick={()=>setAutoScroll((value)=>!value)}
+                                            title="Putar scroll otomatis untuk cek animasi masuk/keluar"
+                                            disabled={scrollMax<=0}
+                                        >
+                                            {autoScroll?<Pause size={16}/>:<Play size={16}/>} <span className="d-none d-md-inline">Auto</span>
+                                        </button>
+                                        <span className="text-muted small ms-auto">{Math.round(scrollProgress*100)}%</span>
+                                    </div>
+                                )}
                                 <div style={{display:'flex',justifyContent:'center',backgroundColor:device==='desktop'?'#fff':'#e9ecef',padding:device==='desktop'?0:'16px',overflowX:'auto'}}>
                                     {msg.status?(
                                         <div className="p-3 w-100">
@@ -184,8 +338,10 @@ ${js}
                                         // sehingga preview selalu menampilkan versi terbaru tanpa perlu refresh manual.
                                         <iframe
                                             key={`component-preview-${reloadKey}-${srcDoc}`}
+                                            ref={iframeRef}
                                             title={`Preview ${componentData?.name||props.component?.name||'component'}`}
                                             srcDoc={srcDoc}
+                                            onLoad={()=>postToPreview({type:'component-preview-refresh'})}
                                             sandbox="allow-scripts allow-popups allow-forms allow-modals"
                                             style={{
                                                 display:'block',
