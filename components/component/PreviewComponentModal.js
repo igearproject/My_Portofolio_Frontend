@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { ArrowDown, ArrowUp, ExternalLink, Monitor, Pause, Play, RefreshCw, Smartphone, Tablet } from "react-feather";
+import { ArrowDown, ArrowUp, ExternalLink, Monitor, Pause, Play, RefreshCw, Smartphone, Tablet, Zap } from "react-feather";
 
 import Alert from "../Alert";
 import supportError from "../../services/supportError";
@@ -17,6 +17,7 @@ const DEVICE_PRESETS=[
 // menerima perintah scroll dari kontrol preview.
 const SCROLL_BRIDGE=`
 (function(){
+    var auto={running:false,raf:null,direction:1,lastTime:0,duration:6000,pauseUntil:0};
     function maxScroll(){
         return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     }
@@ -32,6 +33,50 @@ const SCROLL_BRIDGE=`
             scrollHeight:document.documentElement.scrollHeight
         },'*');
     }
+    function stopAuto(notify){
+        if(!auto.running){return;}
+        auto.running=false;
+        if(auto.raf){window.cancelAnimationFrame(auto.raf);auto.raf=null;}
+        if(notify){parent.postMessage({type:'component-preview-auto-stopped'},'*');}
+    }
+    function stepAuto(time){
+        if(!auto.running){return;}
+        var max=maxScroll();
+        if(max<=0){stopAuto(true);return;}
+        if(!auto.lastTime){auto.lastTime=time;}
+        var delta=Math.min(100,time-auto.lastTime);
+        auto.lastTime=time;
+        if(time<auto.pauseUntil){
+            auto.raf=window.requestAnimationFrame(stepAuto);
+            return;
+        }
+        var y=window.scrollY||window.pageYOffset||0;
+        var speed=max/auto.duration;
+        var next=y+auto.direction*speed*delta;
+        if(next>=max){
+            next=max;
+            auto.direction=-1;
+            auto.pauseUntil=time+600;
+        }else if(next<=0){
+            next=0;
+            auto.direction=1;
+            auto.pauseUntil=time+600;
+        }
+        window.scrollTo(0,next);
+        auto.raf=window.requestAnimationFrame(stepAuto);
+    }
+    function startAuto(duration){
+        stopAuto(false);
+        var max=maxScroll();
+        auto.running=true;
+        auto.direction=1;
+        auto.duration=duration>0?duration:Math.max(3000,Math.min(15000,max*2));
+        auto.lastTime=0;
+        auto.pauseUntil=0;
+        window.scrollTo(0,0);
+        sendScroll();
+        auto.raf=window.requestAnimationFrame(stepAuto);
+    }
     var scheduled=false;
     window.addEventListener('scroll',function(){
         if(scheduled){return;}
@@ -44,6 +89,7 @@ const SCROLL_BRIDGE=`
     window.addEventListener('message',function(event){
         var data=event.data||{};
         if(data.type==='component-preview-scroll-to'){
+            stopAuto(false);
             var max=maxScroll();
             var top=0;
             if(data.position==='bottom'){
@@ -54,12 +100,24 @@ const SCROLL_BRIDGE=`
             window.scrollTo({top:top,behavior:data.smooth?'smooth':'auto'});
             window.setTimeout(sendScroll,data.smooth?700:80);
         }
+        if(data.type==='component-preview-auto-scroll'){
+            if(data.enabled){
+                startAuto(data.duration);
+            }else{
+                stopAuto(false);
+            }
+        }
         if(data.type==='component-preview-refresh'){
             try{
                 if(window.ScrollTrigger){window.ScrollTrigger.refresh();}
             }catch(error){}
             sendScroll();
         }
+    });
+    ['wheel','touchstart','keydown'].forEach(function(eventName){
+        window.addEventListener(eventName,function(){
+            if(auto.running){stopAuto(true);}
+        },{passive:true});
     });
     window.addEventListener('resize',function(){
         window.setTimeout(function(){
@@ -84,6 +142,7 @@ const PreviewComponentModal = (props) => {
     const [scrollProgress,setScrollProgress]=useState(0);
     const [scrollMax,setScrollMax]=useState(0);
     const [autoScroll,setAutoScroll]=useState(false);
+    const [animationMode,setAnimationMode]=useState(false);
 
     const iframeRef=useRef(null);
 
@@ -102,6 +161,7 @@ const PreviewComponentModal = (props) => {
             setDevice('desktop');
             setScrollProgress(0);
             setScrollMax(0);
+            setAnimationMode(false);
         }else{
             setAutoScroll(false);
         }
@@ -117,6 +177,9 @@ const PreviewComponentModal = (props) => {
                 const progress=typeof data.progress==='number'?data.progress:0;
                 setScrollProgress(Math.min(1,Math.max(0,progress)));
                 setScrollMax(typeof data.maxScroll==='number'?data.maxScroll:0);
+            }
+            if(data&&data.type==='component-preview-auto-stopped'){
+                setAutoScroll(false);
             }
         };
         window.addEventListener('message',handleMessage);
@@ -180,6 +243,11 @@ const PreviewComponentModal = (props) => {
         // Cegah script component menutup tag <script> pembungkus.
         const js=(componentData.script||'').replace(/<\/script/gi,'<\\/script');
 
+        // Mode animasi: beri ruang 1 layar di atas & bawah component supaya
+        // animasi ScrollTrigger bisa terlihat saat masuk dan keluar viewport.
+        const spacerTop=animationMode?'<div data-preview-spacer="top" style="height:100vh;min-height:100vh"></div>':'';
+        const spacerBottom=animationMode?'<div data-preview-spacer="bottom" style="height:100vh;min-height:100vh"></div>':'';
+
         return `<!doctype html>
 <html lang="id">
 <head>
@@ -195,7 +263,9 @@ ${css}
 </style>
 </head>
 <body>
+${spacerTop}
 ${html}
+${spacerBottom}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.3/ScrollTrigger.min.js"></script>
@@ -213,21 +283,33 @@ ${js}
 <script>${SCROLL_BRIDGE}</script>
 </body>
 </html>`;
-    },[componentData]);
+    },[componentData,animationMode]);
 
     useEffect(()=>{
-        if(!autoScroll||!props.show||!srcDoc){
+        if(!srcDoc){
             return;
         }
-        let position='bottom';
-        const tick=()=>{
-            postToPreview({type:'component-preview-scroll-to',position:position,smooth:true});
-            position=position==='bottom'?'top':'bottom';
-        };
-        tick();
-        const timer=setInterval(tick,2600);
-        return ()=>clearInterval(timer);
-    },[autoScroll,props.show,srcDoc,postToPreview]);
+        // Kirim status auto-scroll ke iframe. Bridge akan menganimasikan scroll
+        // pelan dari atas ke bawah lalu kembali, supaya animasi in/out terlihat.
+        postToPreview({type:'component-preview-auto-scroll',enabled:autoScroll,duration:0});
+    },[autoScroll,srcDoc,postToPreview]);
+
+    const stopAutoScroll=()=>{
+        if(autoScroll){
+            setAutoScroll(false);
+            postToPreview({type:'component-preview-auto-scroll',enabled:false});
+        }
+    };
+
+    const handleToggleAnimation=()=>{
+        const next=!animationMode;
+        stopAutoScroll();
+        setScrollProgress(0);
+        setAnimationMode(next);
+        // Saat mode animasi diaktifkan, langsung putar scroll otomatis
+        // supaya animasi masuk/keluar langsung terlihat.
+        setAutoScroll(next);
+    };
 
     const handleOpenNewTab=()=>{
         if(!srcDoc){
@@ -275,17 +357,31 @@ ${js}
                                             );
                                         })}
                                     </div>
-                                    <span className="text-muted small">
-                                        {activeDevice.width?`${activeDevice.width}px`:'100%'}
-                                    </span>
+                                    <div className="d-flex align-items-center">
+                                        <button
+                                            type="button"
+                                            className={animationMode?'btn btn-sm btn-warning me-2':'btn btn-sm btn-outline-warning me-2'}
+                                            onClick={handleToggleAnimation}
+                                            title="Tambah ruang 1 layar di atas dan bawah untuk menguji animasi masuk/keluar"
+                                            aria-pressed={animationMode}
+                                        >
+                                            <Zap size={16}/> <span className="d-none d-md-inline">Animasi</span>
+                                        </button>
+                                        <span className="text-muted small">
+                                            {activeDevice.width?`${activeDevice.width}px`:'100%'}
+                                        </span>
+                                    </div>
                                 </div>
                                 {srcDoc&&!msg.status&&(
-                                    <div className="d-flex align-items-center px-3 py-2 border-bottom bg-white">
+                                    <div className="d-flex align-items-center flex-wrap px-3 py-2 border-bottom bg-white">
                                         <span className="text-muted small me-2">Scroll</span>
                                         <button
                                             type="button"
                                             className="btn btn-sm btn-outline-secondary me-2"
-                                            onClick={()=>postToPreview({type:'component-preview-scroll-to',position:'top',smooth:true})}
+                                            onClick={()=>{
+                                                stopAutoScroll();
+                                                postToPreview({type:'component-preview-scroll-to',position:'top',smooth:true});
+                                            }}
                                             title="Scroll ke atas"
                                             disabled={scrollMax<=0}
                                         >
@@ -298,7 +394,10 @@ ${js}
                                             max="100"
                                             step="1"
                                             value={Math.round(scrollProgress*100)}
-                                            onChange={(e)=>postToPreview({type:'component-preview-scroll-to',position:Number(e.target.value)/100})}
+                                            onChange={(e)=>{
+                                                stopAutoScroll();
+                                                postToPreview({type:'component-preview-scroll-to',position:Number(e.target.value)/100});
+                                            }}
                                             aria-label="Posisi scroll preview"
                                             style={{maxWidth:'240px'}}
                                             disabled={scrollMax<=0}
@@ -306,7 +405,10 @@ ${js}
                                         <button
                                             type="button"
                                             className="btn btn-sm btn-outline-secondary me-2"
-                                            onClick={()=>postToPreview({type:'component-preview-scroll-to',position:'bottom',smooth:true})}
+                                            onClick={()=>{
+                                                stopAutoScroll();
+                                                postToPreview({type:'component-preview-scroll-to',position:'bottom',smooth:true});
+                                            }}
                                             title="Scroll ke bawah"
                                             disabled={scrollMax<=0}
                                         >
@@ -316,11 +418,14 @@ ${js}
                                             type="button"
                                             className={autoScroll?'btn btn-sm btn-primary':'btn btn-sm btn-outline-primary'}
                                             onClick={()=>setAutoScroll((value)=>!value)}
-                                            title="Putar scroll otomatis untuk cek animasi masuk/keluar"
+                                            title="Putar scroll otomatis dari atas ke bawah untuk cek animasi masuk/keluar"
                                             disabled={scrollMax<=0}
                                         >
                                             {autoScroll?<Pause size={16}/>:<Play size={16}/>} <span className="d-none d-md-inline">Auto</span>
                                         </button>
+                                        {animationMode&&(
+                                            <span className="badge bg-warning text-dark ms-2">Ruang animasi</span>
+                                        )}
                                         <span className="text-muted small ms-auto">{Math.round(scrollProgress*100)}%</span>
                                     </div>
                                 )}
@@ -341,7 +446,12 @@ ${js}
                                             ref={iframeRef}
                                             title={`Preview ${componentData?.name||props.component?.name||'component'}`}
                                             srcDoc={srcDoc}
-                                            onLoad={()=>postToPreview({type:'component-preview-refresh'})}
+                                            onLoad={()=>{
+                                                postToPreview({type:'component-preview-refresh'});
+                                                if(autoScroll){
+                                                    postToPreview({type:'component-preview-auto-scroll',enabled:true,duration:0});
+                                                }
+                                            }}
                                             sandbox="allow-scripts allow-popups allow-forms allow-modals"
                                             style={{
                                                 display:'block',
