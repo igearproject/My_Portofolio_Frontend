@@ -13,6 +13,7 @@ import ToastAlert from "../../../components/ToastAlert";
 import DeleteComponentModal from "../../../components/pages/component/DeleteComponentModal";
 import Link from "next/link";
 import SearchAddComponentModal from "../../../components/pages/component/SearchAddComponentModal";
+import PreviewPageModal from "../../../components/pages/PreviewPageModal";
 
 import supportError from "../../../services/supportError";
 
@@ -29,6 +30,7 @@ const Url = () => {
     const [openAddComponentModal,setOpenAddComponentModal]=useState(false);
     const [openDeleteComponentModal,setOpenDeleteComponentModal]=useState(false);
     const [openSearchComponentModal,setOpenSearchComponentModal]=useState(false);
+    const [openPreviewPageModal,setOpenPreviewPageModal]=useState(false);
     const [components,setComponents]=useState([]);
     const [componentsDelete,setComponentsDelete]=useState([]);
     
@@ -350,6 +352,9 @@ const Url = () => {
                         
                     </div>
                     <div className="col-md-6 d-md-flex d-lg-flex justify-content-end mb-3">
+                        <button type="button" className="btn btn-outline-secondary me-2" onClick={()=>setOpenPreviewPageModal(true)}>
+                            <ZoomIn size={16}/> Preview Halaman
+                        </button>
                         <button type="submit" disabled={isLoadingSimpan} className="btn btn-primary">
                             {isLoadingSimpan && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>} Simpan perubahan
                         </button>
@@ -390,6 +395,12 @@ const Url = () => {
                 setShow={setOpenSearchComponentModal} 
                 getData={getData}
                 setMsg={setMsg}
+            />
+            <PreviewPageModal
+                show={openPreviewPageModal}
+                setShow={setOpenPreviewPageModal}
+                title={title}
+                components={components}
             />
         </MainLayout>
     )
