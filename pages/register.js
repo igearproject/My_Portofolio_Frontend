@@ -1,8 +1,10 @@
-import Head from "next/head";
 import Link from "next/link";
 import axios from "axios";
 import { useState } from "react";
 import Alert from "../components/Alert";
+import AuthLayout from "../components/AuthLayout";
+import AuthInput from "../components/AuthInput";
+import styles from "../styles/Auth.module.css";
 
 const Register = () => {
     const [name,setName]=useState('');
@@ -15,6 +17,15 @@ const Register = () => {
 
     const handleSubmit=async(e)=>{
         e.preventDefault();
+
+        if(password!==confirmPassword){
+            setDataMsg({
+                status:'error',
+                msg:'Password dan konfirmasi password tidak sama.'
+            });
+            return;
+        }
+
         setLoading(true);
         try {
             await axios.post('auth/register',{
@@ -51,58 +62,69 @@ const Register = () => {
 
     }
     return (
-        <main>
-            <Head>
-                <title>Register - GedeArya</title>
-            </Head>
-            <div className="container container-sm">
-                <div className="row justify-content-center">
-                    <div className="col-sm-12 col-md-6">
-                        <div className="card mt-5 shadow">
-                            <div className="card-body">
-                                <h1 className="display-6">Register</h1>
-                                <hr className="mb-4"/>
-                                <Alert status={dataMsg.status} msg={dataMsg.msg}/>
-                                <form onSubmit={(e)=>handleSubmit(e)}>
-                                    <div className="mb-3  ">
-                                        {/* <label for="name" class="form-label">Name</label> */}
-                                        <input type="text" onChange={(e)=>setName(e.target.value)} id="name" required className="form-control" placeholder="Name"/>
-                                    </div>
-                                    <div className="mb-3 ">
-                                        {/* <label for="email" class="form-label">Email</label> */}
-                                        <input type="email" onChange={(e)=>setEmail(e.target.value)} id="email" required className="form-control" placeholder="Email name@example.com"/>
-                                    </div>
-                                    <div className="mb-3 ">
-                                        {/* <label for="password" class="form-label">Password</label> */}
-                                        <input type="password" onChange={(e)=>setPassword(e.target.value)} id="password" required className="form-control" minLength="6" placeholder="Password"/>
-                                    </div>
-                                    <div className="mb-4 ">
-                                        {/* <label for="confirm_password" class="form-label">Confirm Password</label> */}
-                                        <input type="password" onChange={(e)=>setConfirmPassword(e.target.value)} id="confirm_password" required className="form-control" minLength="6" placeholder="Confirm password"/>
-                                    </div>
-                                    <p>
-                                        <small>
-                                            Creating an account means agreeing to our service policy
-                                        </small>
-                                    </p>
-                                    <div className="d-flex justify-content-between">
-                                        <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
-                                            Register
-                                        </button>
-                                        <Link href="/login" className="btn btn-link">Login</Link>
-                                    </div>
-                                    
-                                </form>
-                                
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+        <AuthLayout
+            pageTitle="Register - GedeArya"
+            title="Mulai perjalananmu di sini."
+            heading="Buat akun baru"
+            subheading="Isi data di bawah ini, hanya butuh kurang dari satu menit."
+            footer={(
+                <>
+                    Sudah punya akun? <Link href="/login">Login</Link>
+                </>
+            )}
+        >
+            <div className={styles.alerts}>
+                <Alert status={dataMsg.status} msg={dataMsg.msg}/>
             </div>
-        </main>
+            <form onSubmit={(e)=>handleSubmit(e)} noValidate>
+                <AuthInput
+                    icon="user"
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    onChange={(e)=>setName(e.target.value)}
+                    required
+                    placeholder="Nama lengkap"
+                />
+                <AuthInput
+                    icon="mail"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    onChange={(e)=>setEmail(e.target.value)}
+                    required
+                    placeholder="nama@email.com"
+                />
+                <AuthInput
+                    icon="lock"
+                    type="password"
+                    name="password"
+                    autoComplete="new-password"
+                    onChange={(e)=>setPassword(e.target.value)}
+                    required
+                    minLength="6"
+                    placeholder="Password (min. 6 karakter)"
+                />
+                <AuthInput
+                    icon="lock"
+                    type="password"
+                    name="confirm_password"
+                    autoComplete="new-password"
+                    onChange={(e)=>setConfirmPassword(e.target.value)}
+                    required
+                    minLength="6"
+                    placeholder="Konfirmasi password"
+                />
+                <p className={styles.hint}>
+                    Dengan mendaftar, kamu menyetujui kebijakan layanan kami.
+                </p>
+                <button type="submit" className={styles.submit} disabled={loading}>
+                    {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    {loading ? 'Memproses...' : 'Register'}
+                </button>
+            </form>
+        </AuthLayout>
     )
 }
 
-export default Register
+export default Register;

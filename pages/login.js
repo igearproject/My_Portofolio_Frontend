@@ -1,10 +1,12 @@
 import Link from "next/link";
-import Head from "next/head";
 import { useRouter } from 'next/router';
 import axios from "axios";
 import { useState } from "react";
 import Alert from "../components/Alert";
+import AuthLayout from "../components/AuthLayout";
+import AuthInput from "../components/AuthInput";
 import CryptoJS from "crypto-js";
+import styles from "../styles/Auth.module.css";
 
 const Login = () => {
     const [email,setEmail]=useState('');
@@ -56,44 +58,47 @@ const Login = () => {
 
     }
     return (
-        <main>
-            <Head>
-                <title>Login - GedeArya</title>
-            </Head>
-            <div className="container container-sm">
-                <div className="row justify-content-center">
-                    <div className="col-sm-12 col-md-5">
-                        <div className="card mt-5 shadow">
-                            <div className="card-body">
-                                <h1 className="display-6">Login</h1>
-                                <hr className="mb-4"/>
-                                <Alert status={dataMsg.status} msg={dataMsg.msg}/>
-                                <form onSubmit={(e)=>handleSubmit(e)}>
-                                    <div className="mb-3">
-                                        <input type="email" onChange={(e)=>setEmail(e.target.value)} required className="form-control" placeholder="name@example.com"/>
-                                    </div>
-                                    <div className="mb-4">
-                                        <input type="password" onChange={(e)=>setPassword(e.target.value)} required className="form-control" minLength="6" placeholder="password"/>
-                                    </div>
-                                    <div className="d-flex justify-content-between">
-                                        
-                                        <button type="submit" className="btn btn-primary" disabled={loading}>
-                                            {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
-                                            Login
-                                        </button>
-                                        <Link href="/register" className="btn btn-link">Create new account</Link>
-                                    </div>
-                                    
-                                </form>
-                                
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+        <AuthLayout
+            pageTitle="Login - GedeArya"
+            title="Selamat datang kembali."
+            heading="Masuk ke akun"
+            subheading="Gunakan email dan password kamu untuk melanjutkan."
+            footer={(
+                <>
+                    Belum punya akun? <Link href="/register">Buat akun baru</Link>
+                </>
+            )}
+        >
+            <div className={styles.alerts}>
+                <Alert status={dataMsg.status} msg={dataMsg.msg}/>
             </div>
-        </main>
+            <form onSubmit={(e)=>handleSubmit(e)} noValidate>
+                <AuthInput
+                    icon="mail"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    onChange={(e)=>setEmail(e.target.value)}
+                    required
+                    placeholder="nama@email.com"
+                />
+                <AuthInput
+                    icon="lock"
+                    type="password"
+                    name="password"
+                    autoComplete="current-password"
+                    onChange={(e)=>setPassword(e.target.value)}
+                    required
+                    minLength="6"
+                    placeholder="Password"
+                />
+                <button type="submit" className={styles.submit} disabled={loading}>
+                    {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+                    {loading ? 'Memproses...' : 'Login'}
+                </button>
+            </form>
+        </AuthLayout>
     )
 }
 
-export default Login
+export default Login;
