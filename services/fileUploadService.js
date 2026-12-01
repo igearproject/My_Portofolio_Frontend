@@ -23,6 +23,15 @@ class fileUploadService{
             },
         });
     }
+    update(id, altText, token) {
+        return http.put(`/images/${id}`,{
+            alt_text:altText
+        },{
+            headers:{
+                'Authorization':token,
+            },
+        });
+    }
     delete(id,token){
         return http.delete(`/images/${id}`,{
             headers:{

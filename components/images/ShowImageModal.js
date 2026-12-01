@@ -1,15 +1,52 @@
-import {useState } from "react";
+import { useEffect, useState } from "react";
 import Alert from "../Alert";
 import fileUploadService from "../../services/fileUploadService";
 import Image from "next/image";
-import { Code, Trash, Copy } from "react-feather";
+import { Trash, Copy, Save } from "react-feather";
 import ToastAlert from "../ToastAlert";
 
 const ShowImageModal = (props) => {
     const [isLoading,setIsLoading]=useState(false);
+    const [isSaving,setIsSaving]=useState(false);
     const [msg,setMsg]=useState([]);
     const [toastMsg,setToastMsg]=useState([]);
-    
+    const [alt,setAlt]=useState('');
+
+    // Sinkronkan input alt text setiap kali modal dibuka / gambar berganti.
+    // Sengaja bergantung pada id (bukan objek showData) supaya pesan sukses
+    // tidak langsung terhapus setelah setShowData() memicu render baru.
+    useEffect(()=>{
+        if(props.show){
+            setAlt(props.showData?.alt_text||'');
+            setMsg([]);
+            setToastMsg([]);
+        }
+    },[props.show,props.showData?.id]);
+
+    const updateImage=async(event)=>{
+        event.preventDefault();
+        setIsSaving(true);
+        setMsg([]);
+        try{
+            const response=await fileUploadService.update(props.showData.id,alt,props.token);
+            props.setShowData({...props.showData,alt_text:alt});
+            setMsg({
+                status:'success',
+                msg:response.data.message||'Alt text berhasil diperbarui'
+            });
+            if(props.getData){
+                props.getData();
+            }
+        }catch(error){
+            setMsg({
+                status:'error',
+                msg:error.response?.data?.message||'Update gambar gagal'
+            });
+        }finally{
+            setIsSaving(false);
+        }
+    }
+
     const deleteImage=async(event)=>{
         event.preventDefault();
         setIsLoading(true);
@@ -53,7 +90,7 @@ const ShowImageModal = (props) => {
   return (
     <>
         {props.show&&(
-        <form onSubmit={(e)=>deleteImage(e)}>
+        <form onSubmit={updateImage}>
                 <div id="publishModal" className="d-flex justify-content-center align-items-start" style={{position:'fixed',zIndex:'9999',top:'56px',left:'0',width:'100%',maxWidth:'100%',height:'100%',overflowY:'auto',backgroundColor:'rgba(33,37,41,0.5)'}}>
                     <div className="modal-dialog flex-sm-fill" style={{minWidth:'50%'}}>
                         <div className="modal-content">
@@ -95,10 +132,9 @@ const ShowImageModal = (props) => {
                                     type="text" 
                                     maxLength="255"
                                     id="alt"
-                                    value={props.showData.alt_text}
-                                    // onChange={(e)=>setAlt(e.target.value)}
+                                    value={alt}
+                                    onChange={(e)=>setAlt(e.target.value)}
                                     placeholder="Tulis text alternatif untuk gambar ini"
-                                    disabled
                                 />
                                 <label className="form-check-label" htmlFor="alt" >Alt Text</label>
                             </div>
@@ -116,9 +152,17 @@ const ShowImageModal = (props) => {
                             </div>                             
                             
                         </div>
-                        <div className="modal-footer">
-                            <button type="submit" className="btn btn-danger" disabled={isLoading}>
-                                {isLoading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>} <Trash/>
+                        <div className="modal-footer justify-content-between">
+                            <button type="submit" className="btn btn-primary" disabled={isSaving || isLoading}>
+                                {isSaving?(
+                                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                ):(
+                                    <Save size={16} className="me-2"/>
+                                )}
+                                Simpan
+                            </button>
+                            <button type="button" className="btn btn-danger" onClick={deleteImage} disabled={isLoading || isSaving} aria-label="Hapus gambar">
+                                {isLoading && <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>} <Trash/>
                             </button>
                         </div>
                         </div>
