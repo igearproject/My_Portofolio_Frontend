@@ -212,7 +212,7 @@ const EditComponent = () => {
                                         onChange={(e)=>setName(e.target.value)}
                                         placeholder="Tulis nama komponen disini"
                                     />
-                                    <label className="form-check-label" htmlFor="Publish" >Nama component</label>
+                                    <label className="form-check-label" htmlFor="name" >Nama component</label>
                                 </div>
                             </div>
                         </div>

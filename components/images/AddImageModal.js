@@ -106,7 +106,7 @@ const AddImageModal = (props) => {
                                     onChange={(e)=>setAlt(e.target.value)}
                                     placeholder="Tulis text alternatif untuk gambar ini"
                                 />
-                                <label className="form-check-label" htmlFor="Publish" >Alt Text</label>
+                                <label className="form-check-label" htmlFor="alt" >Alt Text</label>
                             </div>                                
                             
                         </div>

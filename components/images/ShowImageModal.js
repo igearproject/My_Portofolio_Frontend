@@ -100,7 +100,7 @@ const ShowImageModal = (props) => {
                                     placeholder="Tulis text alternatif untuk gambar ini"
                                     disabled
                                 />
-                                <label className="form-check-label" htmlFor="Publish" >Alt Text</label>
+                                <label className="form-check-label" htmlFor="alt" >Alt Text</label>
                             </div>
                             <div className="input-group mb-3">
                                 <button className="btn btn-primary" onClick={()=>CopyToClipboard(process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+props.showData.name_file)} type="button" id="button-addon1"><Copy/></button>

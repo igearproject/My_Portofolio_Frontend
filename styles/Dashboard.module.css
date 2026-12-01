@@ -257,6 +257,18 @@
   color: #666;
 }
 
+/* Bootstrap 5 menetapkan placeholder transparan pada floating label.
+   Override placeholder global di atas (!important) membuat label dan
+   placeholder tampil bertumpuk saat input kosong. Kembalikan perilaku
+   yang benar: placeholder hanya tampil setelah input difokuskan. */
+.dashboard :global(.form-floating > .form-control::placeholder) {
+  color: transparent !important;
+}
+
+.dashboard :global(.form-floating > .form-control:focus::placeholder) {
+  color: #999 !important;
+}
+
 .dashboard :global(.form-label) {
   font-weight: 600;
   font-size: 0.85rem;

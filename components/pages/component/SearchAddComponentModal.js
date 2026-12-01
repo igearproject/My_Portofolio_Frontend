@@ -109,7 +109,7 @@ const SearchAddComponentModal = (props) => {
                                     placeholder="Tulis nama komponen disini"
                                     autoComplete="off"
                                 />
-                                <label className="form-check-label" htmlFor="Publish" >Nama component</label>
+                                <label className="form-check-label" htmlFor="name" >Nama component</label>
                             </div>
                             <hr className="mb-3"/>
                             <ul className="list-group">
