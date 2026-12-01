@@ -54,7 +54,7 @@ const ShowImageModal = (props) => {
     <>
         {props.show&&(
         <form onSubmit={(e)=>deleteImage(e)}>
-                <div id="publishModal" className="d-flex justify-content-center align-items-start" style={{position:'fixed',zIndex:'9999',top:'56px',left:'0',width:'100%',maxWidth:'100%',height:'100%',backgroundColor:'rgba(33,37,41,0.5)'}}>
+                <div id="publishModal" className="d-flex justify-content-center align-items-start" style={{position:'fixed',zIndex:'9999',top:'56px',left:'0',width:'100%',maxWidth:'100%',height:'100%',overflowY:'auto',backgroundColor:'rgba(33,37,41,0.5)'}}>
                     <div className="modal-dialog flex-sm-fill" style={{minWidth:'50%'}}>
                         <div className="modal-content">
                         <div className="modal-header">
@@ -68,12 +68,24 @@ const ShowImageModal = (props) => {
                             {toastMsg&&(
                                 <ToastAlert status={toastMsg.status} msg={toastMsg.msg} setMsg={setToastMsg} autoClose={true}/>
                             )}
-                            <div className="mb-3 img-fluid" style={{maxHeight:"200px",position:'relative'}}>
-                                <Image 
-                                    width={250}
-                                    height={250}
-                                    style={{objectFit:'contain', width:'100%', height:'auto'}}
-                                    src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+props.showData.name_file} 
+                            {/* Kotak preview berukuran tetap + object-fit contain:
+                                gambar besar tidak lagi meluber menutupi input/tombol
+                                di bawahnya. */}
+                            <div
+                                className="mb-3 img-thumbnail"
+                                style={{
+                                    position:'relative',
+                                    width:'100%',
+                                    height:'min(40vh, 320px)',
+                                    overflow:'hidden'
+                                }}
+                            >
+                                <Image
+                                    fill
+                                    sizes="(max-width: 767px) 100vw, 60vw"
+                                    quality={90}
+                                    style={{objectFit:'contain'}}
+                                    src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+props.showData.name_file}
                                     alt={props.showData.alt_text||props.showData.name_file}
                                 />
                             </div>

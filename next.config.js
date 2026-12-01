@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Next 16 membatasi quality yang diizinkan; daftarkan 90 agar gambar
+    // preview/thumbnail tetap tajam (default hanya 75).
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: 'https',

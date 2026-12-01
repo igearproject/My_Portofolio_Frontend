@@ -103,17 +103,35 @@ const Images=()=>{
                     {files.map((data,index)=>{
                         return(
                             <div className="col-md-4 mb-4" key={index} >
-                                <div className="rounded img-thumbnail" style={{position:'relative'}}>
-                                        <Image 
-                                            width={250}
-                                            height={250}
-                                            style={{objectFit:'contain', width:'100%', height:'auto'}}
-                                            src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+data.name_file} 
+                                <button
+                                    type="button"
+                                    className="img-thumbnail d-block w-100"
+                                    style={{cursor:'pointer'}}
+                                    onClick={()=>handleOpenShowModal(data)}
+                                    aria-label={`Lihat detail ${data.alt_text||data.name_file}`}
+                                >
+                                    {/* Kotak rasio tetap: gambar tidak lagi di-upscale dari
+                                        ukuran intrinsik 250px, sehingga tidak buram dan
+                                        tinggi thumbnail tetap seragam. */}
+                                    <span
+                                        style={{
+                                            position:'relative',
+                                            display:'block',
+                                            width:'100%',
+                                            aspectRatio:'4 / 3',
+                                            overflow:'hidden'
+                                        }}
+                                    >
+                                        <Image
+                                            fill
+                                            sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw"
+                                            quality={90}
+                                            style={{objectFit:'contain'}}
+                                            src={process.env.NEXT_PUBLIC_SERVER_IMAGE_URL+data.name_file}
                                             alt={data.alt_text||data.name_file}
-                                            onClick={()=>handleOpenShowModal(data)}
                                         />
-                                    
-                                </div>
+                                    </span>
+                                </button>
                             </div>
                         )})
                     }
