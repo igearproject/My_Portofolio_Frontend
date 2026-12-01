@@ -11,22 +11,29 @@ ace.config.loadModule = function(moduleName, onLoad) {
     if (Array.isArray(moduleName)) {
         moduleName = moduleName[1];
     }
-    var done = m=>{
-        // console.log(moduleName, "loaded")
-        onLoad && onLoad(m)
+    // Dynamic imports resolve to an ES module namespace object, which is
+    // frozen (non-extensible). Ace attaches properties to the returned module
+    // (e.g. `m.snippets` in ext-language_tools), so we must hand over the
+    // actual module export (`default`) or a mutable copy of it.
+    var done = imported => {
+        var m = (imported && imported.default) ? imported.default : imported;
+        if (m && !Object.isExtensible(m)) {
+            m = Object.assign({}, m);
+        }
+        onLoad && onLoad(m);
     };
-    // console.log(moduleName)
+    var fail = err => console.error(moduleName, "failed to load", err);
     var parts = moduleName.split("/");
     if (parts[1] == "ext") {
-        import(`ace-builds/src-noconflict/ext-${parts[2]}`).then(done);
+        import(`ace-builds/src-noconflict/ext-${parts[2]}`).then(done).catch(fail);
     } else if (parts[1] == "theme") {
-        import(`ace-builds/src-noconflict/theme-${parts[2]}`).then(done);
+        import(`ace-builds/src-noconflict/theme-${parts[2]}`).then(done).catch(fail);
     } else if (parts[1] == "mode") {
-        import(`ace-builds/src-noconflict/mode-${parts[2]}`).then(done);
+        import(`ace-builds/src-noconflict/mode-${parts[2]}`).then(done).catch(fail);
     } else if (parts[1] == "keyboard") {
-        import(`ace-builds/src-noconflict/keybinding-${parts[2]}`).then(done);
+        import(`ace-builds/src-noconflict/keybinding-${parts[2]}`).then(done).catch(fail);
     } else if (parts[1] == "snippets") {
-        import(`ace-builds/src-noconflict/snippets/${parts[2]}`).then(done);
+        import(`ace-builds/src-noconflict/snippets/${parts[2]}`).then(done).catch(fail);
     } else {
         console.error(moduleName, "not implemented")
     }

@@ -72,8 +72,12 @@ const PreviewPageModal = (props) => {
 <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.1/dist/css/splide.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.css" rel="stylesheet" />
 <style>
-html, body { min-height: 100%; }
-body { margin: 0; }
+/* Samakan reset dasar dengan styles/globals.css milik halaman publish,
+   supaya preview tidak memakai style default Bootstrap (mis. link biru). */
+html, body { padding: 0; margin: 0; min-height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif; }
+a { color: inherit; text-decoration: none; }
+* { box-sizing: border-box; }
 ${cssCustom}
 </style>
 </head>
