@@ -1,0 +1,493 @@
+/* ============================================================
+   Flat monochrome dashboard theme (matches auth pages)
+   ============================================================ */
+
+.dashboard {
+  min-height: 100vh;
+  background: #fff;
+  color: #111;
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 80px 24px 40px;
+  background: #fff;
+}
+
+/* ---------- navbar ---------- */
+.nav {
+  min-height: 56px;
+  padding: 0.4rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid #111;
+}
+
+.nav :global(.navbar-brand) {
+  color: #111;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.nav :global(.nav-link) {
+  color: #111;
+  font-weight: 500;
+}
+
+.nav :global(.nav-link:hover),
+.nav :global(.nav-link:focus) {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nav :global(.navbar-toggler) {
+  border: 1px solid #111;
+  border-radius: 0;
+  padding: 0.25rem 0.5rem;
+}
+
+.nav :global(.navbar-toggler:focus) {
+  box-shadow: none;
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.nav :global(.navbar-toggler-icon) {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23111' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.nav :global(.dropdown-toggle::after) {
+  vertical-align: 0.15em;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  width: 64px;
+  flex: 0 0 64px;
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  background: #fff;
+  border-right: 1px solid #111;
+}
+
+.sidebarLink {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #111;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebarLink:hover {
+  background: #f2f2f2;
+  color: #111;
+}
+
+.sidebarLinkActive,
+.sidebarLinkActive:hover {
+  background: #111;
+  color: #fff;
+}
+
+/* ============================================================
+   Bootstrap overrides (scoped to .dashboard)
+   ============================================================ */
+
+/* headings & text */
+.dashboard :global(.display-3) {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.dashboard :global(.text-muted) {
+  color: #666 !important;
+}
+
+.dashboard :global(.text-success),
+.dashboard :global(.text-danger) {
+  color: #111 !important;
+}
+
+.dashboard :global(.bg-light) {
+  background: #f7f7f7 !important;
+}
+
+.dashboard :global(.bg-white) {
+  background: #fff !important;
+}
+
+/* surfaces */
+.dashboard :global(.card),
+.dashboard :global(.modal-content),
+.dashboard :global(.dropdown-menu),
+.dashboard :global(.accordion-item),
+.dashboard :global(.list-group) {
+  background: #fff;
+  color: #111;
+  border: 1px solid #111;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dashboard :global(.card-body) {
+  padding: 1.25rem;
+}
+
+.dashboard :global(.rounded),
+.dashboard :global(.rounded-1),
+.dashboard :global(.rounded-2),
+.dashboard :global(.rounded-3),
+.dashboard :global(.rounded-4),
+.dashboard :global(.rounded-5) {
+  border-radius: 0 !important;
+}
+
+.dashboard :global(.shadow),
+.dashboard :global(.shadow-sm),
+.dashboard :global(.shadow-lg) {
+  box-shadow: none !important;
+}
+
+/* buttons */
+.dashboard :global(.btn) {
+  border-radius: 0;
+  box-shadow: none !important;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dashboard :global(.btn-primary) {
+  background: #111 !important;
+  border: 1px solid #111 !important;
+  color: #fff !important;
+}
+
+.dashboard :global(.btn-primary:hover),
+.dashboard :global(.btn-primary:focus),
+.dashboard :global(.btn-primary:active) {
+  background: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+
+.dashboard :global(.btn-light),
+.dashboard :global(.btn-dark),
+.dashboard :global(.btn-secondary),
+.dashboard :global(.btn-success),
+.dashboard :global(.btn-warning),
+.dashboard :global(.btn-danger),
+.dashboard :global(.btn-outline-primary),
+.dashboard :global(.btn-outline-secondary),
+.dashboard :global(.btn-outline-dark) {
+  background: #fff !important;
+  border: 1px solid #111 !important;
+  color: #111 !important;
+}
+
+.dashboard :global(.btn-light:hover),
+.dashboard :global(.btn-dark:hover),
+.dashboard :global(.btn-secondary:hover),
+.dashboard :global(.btn-success:hover),
+.dashboard :global(.btn-warning:hover),
+.dashboard :global(.btn-danger:hover),
+.dashboard :global(.btn-outline-primary:hover),
+.dashboard :global(.btn-outline-secondary:hover),
+.dashboard :global(.btn-outline-dark:hover) {
+  background: #111 !important;
+  border-color: #111 !important;
+  color: #fff !important;
+}
+
+.dashboard :global(.btn:focus-visible) {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.dashboard :global(.btn-sm) {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.dashboard :global(.btn-group > .btn) {
+  border-radius: 0 !important;
+}
+
+/* forms */
+.dashboard :global(.form-control),
+.dashboard :global(.form-select) {
+  border: 1px solid #111 !important;
+  border-radius: 0 !important;
+  background-color: #fff !important;
+  color: #111 !important;
+  box-shadow: none !important;
+}
+
+.dashboard :global(.form-control::placeholder) {
+  color: #999 !important;
+}
+
+.dashboard :global(.form-control:focus),
+.dashboard :global(.form-select:focus) {
+  border-color: #111 !important;
+  outline: 2px solid #111;
+  outline-offset: -2px;
+  box-shadow: none !important;
+}
+
+.dashboard :global(.form-floating > label) {
+  color: #666;
+}
+
+.dashboard :global(.form-label) {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.dashboard :global(.form-text) {
+  color: #666;
+}
+
+.dashboard :global(.form-check-input) {
+  border: 1px solid #111;
+  border-radius: 0;
+  background-color: #fff;
+}
+
+.dashboard :global(.form-check-input:checked) {
+  background-color: #111 !important;
+  border-color: #111 !important;
+}
+
+.dashboard :global(.form-check-input:focus) {
+  box-shadow: none;
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.dashboard :global(.form-check-label) {
+  color: #111;
+}
+
+.dashboard :global(.form-range) {
+  accent-color: #111;
+}
+
+/* tables */
+.dashboard :global(.table) {
+  margin-bottom: 0;
+  color: #111;
+  border: 1px solid #111;
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #f7f7f7;
+}
+
+.dashboard :global(.table > :not(caption) > * > *) {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid #e5e5e5;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dashboard :global(.table > thead th) {
+  border-bottom: 1px solid #111 !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #111;
+}
+
+.dashboard :global(.table > tbody > tr:hover > *) {
+  background: #f7f7f7;
+}
+
+/* tabs */
+.dashboard :global(.nav-tabs) {
+  border-bottom: 1px solid #111;
+}
+
+.dashboard :global(.nav-tabs .nav-link) {
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: #666;
+  font-weight: 600;
+}
+
+.dashboard :global(.nav-tabs .nav-link:hover) {
+  color: #111;
+  border-color: transparent;
+}
+
+.dashboard :global(.nav-tabs .nav-link.active) {
+  background: #fff;
+  border-color: #111;
+  border-bottom-color: #fff;
+  color: #111;
+}
+
+/* dropdown */
+.dashboard :global(.dropdown-menu) {
+  padding: 0.25rem 0;
+}
+
+.dashboard :global(.dropdown-item) {
+  color: #111;
+  border-radius: 0;
+}
+
+.dashboard :global(.dropdown-item:hover),
+.dashboard :global(.dropdown-item:focus) {
+  background: #111;
+  color: #fff;
+}
+
+.dashboard :global(.dropdown-divider) {
+  border-color: #e5e5e5;
+}
+
+/* alerts */
+.dashboard :global(.alert) {
+  border: 1px solid #111 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #111 !important;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* badges */
+.dashboard :global(.badge) {
+  background: #fff !important;
+  border: 1px solid #111;
+  border-radius: 0;
+  color: #111 !important;
+  font-weight: 600;
+}
+
+/* progress */
+.dashboard :global(.progress) {
+  height: 8px;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 0;
+}
+
+.dashboard :global(.progress-bar) {
+  background: #111 !important;
+}
+
+/* list group */
+.dashboard :global(.list-group-item) {
+  background: #fff;
+  color: #111;
+  border-color: #111;
+  border-radius: 0 !important;
+}
+
+.dashboard :global(.list-group-item:hover) {
+  background: #f7f7f7;
+}
+
+/* images */
+.dashboard :global(.img-thumbnail) {
+  padding: 2px;
+  border: 1px solid #111;
+  border-radius: 0;
+  background: #fff;
+}
+
+/* modals */
+.dashboard :global(.modal-header) {
+  border-bottom: 1px solid #111;
+}
+
+.dashboard :global(.modal-footer) {
+  border-top: 1px solid #111;
+}
+
+.dashboard :global(.modal-title) {
+  font-weight: 700;
+}
+
+.dashboard :global(.btn-close) {
+  border-radius: 0;
+}
+
+/* toast */
+.dashboard :global(.toast) {
+  background: #fff !important;
+  color: #111 !important;
+  border: 1px solid #111 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.dashboard :global(.toast .btn-close) {
+  filter: none !important;
+}
+
+/* misc */
+.dashboard :global(.border-bottom) {
+  border-color: #e5e5e5 !important;
+}
+
+.dashboard :global(.border-top) {
+  border-color: #e5e5e5 !important;
+}
+
+.dashboard :global(.border) {
+  border-color: #111 !important;
+}
+
+.dashboard :global(.input-group-text) {
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 0;
+  color: #111;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 991.98px) {
+  .nav {
+    padding: 0.35rem 0.75rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .content {
+    padding: 72px 14px 28px;
+  }
+
+  .sidebar {
+    width: 56px;
+    flex: 0 0 56px;
+  }
+
+  .sidebarLink {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard :global(.display-3) {
+    font-size: 1.6rem;
+  }
+}

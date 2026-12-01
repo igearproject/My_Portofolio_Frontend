@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import CryptoJS from "crypto-js";
 
 import supportError from "../services/supportError";
+import styles from "../styles/Dashboard.module.css";
 
 const MainLayout = (props) => {
 	const [user,setUser]=useState([]);
@@ -57,18 +58,15 @@ const MainLayout = (props) => {
 	}
 
 	return (
-		<>
-		<Navbar user={user} isAuth={isAuth} token={tokenApp} />
-		<div className="container-fluid px-0">
-			<div className="d-flex flex-row" style={{maxWidth:'100%',padding:0}}>
-			<Sidebar/>
-			<div className="flex-grow-1 px-3 bg-light" style={{paddingTop:'80px',minHeight:'100vh'}}>
-				{props.children}
-			</div>
+		<div className={styles.dashboard}>
+			<Navbar user={user} isAuth={isAuth} token={tokenApp} />
+			<div className={styles.body}>
+				<Sidebar/>
+				<main className={styles.content}>
+					{props.children}
+				</main>
 			</div>
 		</div>
-		
-		</>
 	);
 }
 
