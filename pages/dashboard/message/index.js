@@ -108,8 +108,8 @@ const Message=()=>{
                                 return(
                                     <tr key={index}>
                                         <td scope="row">{dayjs(data.created_at).fromNow()}</td>
-                                        <td>{data.email_list.email}{data.email_list.verified==="1"?(<CheckCircle className="text-success"/>):(<XCircle className="text-danger"/>)}</td>
-                                        <td>{data.email_list.name}</td>
+                                        <td>{data.email_list?.email}{Number(data.email_list?.verified)===1?(<CheckCircle className="text-success"/>):(<XCircle className="text-danger"/>)}</td>
+                                        <td>{data.email_list?.name}</td>
                                         <td>{data.subject}</td>
                                         <td>{data.message}</td>
                                         <td>{data.email_to}</td>

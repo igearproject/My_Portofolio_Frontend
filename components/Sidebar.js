@@ -1,4 +1,4 @@
-import {FileText,Image as ImageIcon,Layers,Mail,MessageCircle} from 'react-feather';
+import {FileText,Image as ImageIcon,Layers,Mail,MessageCircle,User} from 'react-feather';
 import { Tooltip } from 'react-tooltip';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -62,6 +62,15 @@ const Sidebar = () => {
                 data-tooltip-content="Media"
             >
                 <ImageIcon size={18}/>
+            </Link>
+            <Link
+                href="/dashboard/profile"
+                className={linkClass('/dashboard/profile')}
+                aria-current={isActive('/dashboard/profile') ? 'page' : undefined}
+                data-tooltip-id="sidebar-tooltip"
+                data-tooltip-content="Profile"
+            >
+                <User size={18}/>
             </Link>
 
             <Tooltip

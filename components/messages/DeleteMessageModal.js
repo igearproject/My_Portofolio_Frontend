@@ -107,8 +107,8 @@ const DeleteMessageModal = (props) => {
                                                 </tr>
                                                 <tr>
                                                     <td>
-                                                        {props.data.email_list.email}
-                                                        {props.data.email_list.verified==="1"?(<CheckCircle className="text-success"/>):(<XCircle className="text-danger"/>)}
+                                                        {props.data.email_list?.email}
+                                                        {Number(props.data.email_list?.verified)===1?(<CheckCircle className="text-success"/>):(<XCircle className="text-danger"/>)}
                                                     </td>
                                                     <td>{dayjs(props.data.created_at).fromNow()}</td>
                                                 </tr>

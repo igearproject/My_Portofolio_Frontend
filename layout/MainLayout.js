@@ -20,14 +20,31 @@ const MainLayout = (props) => {
 		getUser()
 	},[]);
 
+	const clearSession=()=>{
+		localStorage.removeItem('token');
+		delete axios.defaults.headers.common['Authorization'];
+		setUser([]);
+		setIsAuth(false);
+		setTokenApp('');
+	}
+
+	const redirectToLogin=()=>{
+		clearSession();
+		router.push('/login');
+	}
+
 	const getUser=()=>{
 		try{
 			const encryptToken=localStorage.getItem('token');
 			if(!encryptToken){
-				router.push('/login');
+				redirectToLogin();
 				return;
 			}
 			const realToken=CryptoJS.AES.decrypt(encryptToken,key).toString(CryptoJS.enc.Utf8);
+			if(!realToken){
+				redirectToLogin();
+				return;
+			}
 			const bearer=`Bearer ${realToken}`
 			axios.defaults.headers.common['Authorization'] =bearer;
 			axios.get(`${baseUrl}auth/me`,{
@@ -44,16 +61,17 @@ const MainLayout = (props) => {
 				}
 				setTokenApp(bearer);	
 			}).catch(err=>{
+				if(err.response&&(err.response.status===401||err.response.status===403)){
+					// The Sanctum token expired or was revoked.
+					redirectToLogin();
+					return;
+				}
                 console.log(supportError.getData('component',err));
             });
 			
 		}catch(error){
-			setUser([]);
-			setIsAuth(false);
 			console.log('Auth error : ',error.message);
-			if(!error.response||error.response.status===401||error.response.status===403){
-				router.push('/login');
-			}
+			redirectToLogin();
 		}
 	}
 

@@ -1,42 +1,87 @@
 import Link from "next/link";
 import { User } from "react-feather";
 import { useRouter } from 'next/router';
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import styles from "../styles/Dashboard.module.css";
 
 const Navbar = (props) => {
     const router = useRouter();
+    const [isUserMenuOpen,setIsUserMenuOpen]=useState(false);
+    const userMenuRef=useRef(null);
+
+    // Close the user menu when clicking outside or pressing Escape.
+    useEffect(()=>{
+        if(!isUserMenuOpen){
+            return;
+        }
+        const handlePointerDown=(event)=>{
+            if(userMenuRef.current&&!userMenuRef.current.contains(event.target)){
+                setIsUserMenuOpen(false);
+            }
+        };
+        const handleKeyDown=(event)=>{
+            if(event.key==='Escape'){
+                setIsUserMenuOpen(false);
+                userMenuRef.current?.querySelector('#profileDropdown')?.focus();
+            }
+        };
+        document.addEventListener('mousedown',handlePointerDown);
+        document.addEventListener('touchstart',handlePointerDown);
+        document.addEventListener('keydown',handleKeyDown);
+        return ()=>{
+            document.removeEventListener('mousedown',handlePointerDown);
+            document.removeEventListener('touchstart',handlePointerDown);
+            document.removeEventListener('keydown',handleKeyDown);
+        };
+    },[isUserMenuOpen]);
+
+    const closeUserMenu=()=>setIsUserMenuOpen(false);
+
     const handleLogout=async ()=>{
+        closeUserMenu();
         try{
-			axios.post('auth/logout',{
+			await axios.post('auth/logout',{},{ 
 				headers:{
 					Authorization:`${props.token}`
 				}
-				
-			}).then((response)=>{
-                console.log('Response : ',response);
-                localStorage.removeItem('token');
-                router.push('/login');
-            })
-			
+			});
 		}catch(error){
+			// Even if the server call fails (e.g. token already expired),
+			// the local session must still be cleared.
 			console.log('Logout error : ',error.message);
             if(error.response){
     			console.log('Logout error response: ',error.response.data.message);
             }
+		}finally{
+			localStorage.removeItem('token');
+			delete axios.defaults.headers.common['Authorization'];
+			router.push('/login');
 		}
     }
     const renderUserMenu=()=>{
         return (
-            <div className="dropdown">
-                <a className="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <User size={16} /> {props.user.name}
-                </a>
-                <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                    <li><a className="dropdown-item" href="#">Profile</a></li>
-                    <li><a className="dropdown-item" href="#">Change password</a></li>
+            <div className="dropdown" ref={userMenuRef}>
+                <button
+                    type="button"
+                    className="nav-link dropdown-toggle d-flex align-items-center gap-1"
+                    id="profileDropdown"
+                    aria-haspopup="menu"
+                    aria-expanded={isUserMenuOpen}
+                    aria-controls="profileDropdownMenu"
+                    onClick={()=>setIsUserMenuOpen((prev)=>!prev)}
+                >
+                    <User size={16} /> <span className={styles.navUserName}>{props.user.name}</span>
+                </button>
+                <ul
+                    id="profileDropdownMenu"
+                    className={`dropdown-menu dropdown-menu-end ${isUserMenuOpen ? 'show' : ''}`}
+                    aria-labelledby="profileDropdown"
+                >
+                    <li><Link href="/dashboard/profile" className="dropdown-item" onClick={closeUserMenu}>Profile</Link></li>
+                    <li><Link href="/dashboard/profile#change-password" className="dropdown-item" onClick={closeUserMenu}>Change password</Link></li>
                     <li><hr className="dropdown-divider"/></li>
-                    <li><a className="dropdown-item" href="#" onClick={handleLogout}>Logout</a></li>
+                    <li><button type="button" className={`dropdown-item ${styles.dropdownItemButton}`} onClick={handleLogout}>Logout</button></li>
                 </ul>
             </div>
         )

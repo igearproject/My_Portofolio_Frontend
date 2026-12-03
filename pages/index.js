@@ -27,7 +27,7 @@ export async function getStaticProps() {
 		props: { 
 			page,components,msg 
 		}, 
-        // revalidate: 10,
+        revalidate: 10,
 	}
 }
 

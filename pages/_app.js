@@ -16,7 +16,7 @@ function MyApp({ Component, pageProps }) {
     <Component {...pageProps} />
     <Script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
-      strategy="lazyOnload"
+      strategy="afterInteractive"
     />
 
     

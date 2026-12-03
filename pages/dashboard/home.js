@@ -92,7 +92,7 @@ const Home = () => {
                 publish:publish,
                 publish_time:publishTime,
                 meta_keyword:metaKeyword,
-                meta_description:metaDescription,
+                meta_decryption:metaDescription,
                 show_comment:showComment
             }).then((response)=>{
                 e.target.reset();
@@ -220,7 +220,7 @@ const Home = () => {
                                 <tr key={index}>
                                     <td scope="row">{page.url}</td>
                                     <td>{page.title}</td>
-                                    <td>{page.publish==="1"?(<span>Yes</span>):(<span>No</span>)}</td>
+                                    <td>{Number(page.publish)===1?(<span>Yes</span>):(<span>No</span>)}</td>
                                     <td>{dayjs(page.updated_at).fromNow()}</td>
                                     <td>
                                         <div className="d-flex justify-content-start">

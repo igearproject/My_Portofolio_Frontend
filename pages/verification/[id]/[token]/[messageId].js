@@ -7,9 +7,11 @@ export async function getServerSideProps(context){
     const params=context.params;
     const nameNew=context.query.name;
     let msg=null;
-    let url=`${process.env.NEXT_PUBLIC_SERVER_URL_API}email-list/${params.id}/${params.token}/${params.messageId}`;
+    // Keep the token in one path segment even if it contains reserved
+    // characters such as "+", "/", or "=".
+    let url=`${process.env.NEXT_PUBLIC_SERVER_URL_API}email-list/${encodeURIComponent(params.id)}/${encodeURIComponent(params.token)}/${encodeURIComponent(params.messageId)}`;
     if(nameNew){
-        url+=`?name=${nameNew}`;
+        url+=`?name=${encodeURIComponent(nameNew)}`;
     }
     try{
         await axios.post(url)

@@ -67,6 +67,21 @@
   vertical-align: 0.15em;
 }
 
+/* The user menu uses a <button> so it no longer depends on Bootstrap JS.
+   Reset the browser's default button styling. */
+.nav :global(button.nav-link) {
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.navUserName {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ---------- sidebar ---------- */
 .sidebar {
   width: 64px;
@@ -376,6 +391,13 @@
   border-color: #e5e5e5;
 }
 
+.dropdownItemButton {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
 /* alerts */
 .dashboard :global(.alert) {
   border: 1px solid #111 !important;
@@ -497,6 +519,10 @@
   .sidebarLink {
     width: 36px;
     height: 36px;
+  }
+
+  .navUserName {
+    max-width: 8rem;
   }
 
   .dashboard :global(.display-3) {
